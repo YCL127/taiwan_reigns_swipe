@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>台灣轉型抉擇：1987 政策十字路口（Chromebook 觸控滑動版）</title>
+<style>
+  :root {
+    --bg: #070d19;
+    --panel: #0f172a;
+    --card: #1e293b;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --blue: #38bdf8;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --purple: #c084fc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif; }
+  body {
+    background: radial-gradient(circle at 50% 20%, #0f2544 0%, #050912 100%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px;
+    overflow-x: hidden;
+  }
+
+  /* 頂部標題列 */
+  header {
+    width: 100%;
+    max-width: 1020px;
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 9px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  header h1 { font-size: 1.04rem; color: var(--blue); }
+  .header-right { display: flex; align-items: center; gap: 8px; }
+  .pill {
+    background: #1e293b;
+    border: 1px solid #475569;
+    padding: 4px 10px;
+    border-radius: 14px;
+    font-size: 0.78rem;
+    font-weight: bold;
+  }
+  button.btn-sm {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.78rem;
+  }
+  button.btn-sm:hover { border-color: var(--blue); }
+
+  /* 四大向度儀表板 */
+  .meters-wrap {
+    width: 100%;
+    max-width: 1020px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .meter-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 9px 12px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .meter-card.affected {
+    border-color: var(--amber);
+    box-shadow: 0 0 14px rgba(251, 191, 36, 0.32);
+  }
+  .meter-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.84rem;
+    font-weight: bold;
+    margin-bottom: 5px;
+  }
+  .meter-bar-bg {
+    height: 11px;
+    background: #1e293b;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .meter-bar-fill {
+    height: 100%;
+    border-radius: 6px;
+    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .meter-hint {
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-top: 4px;
+    display: flex;
+    justify-content: space-between;
+    min-height: 16px;
+  }
+  .impact-dot {
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(251, 191, 36, 0.22);
+    color: var(--amber);
+    font-weight: bold;
+    font-size: 0.68rem;
+  }
+
+  /* 競選承諾與政治誠信條 */
+  .manifesto-banner {
+    width: 100%;
+    max-width: 1020px;
+    background: rgba(30, 41, 59, 0.88);
+    border: 1px solid #475569;
+    border-radius: 10px;
+    padding: 7px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    font-size: 0.83rem;
+  }
+
+  /* 主舞台 */
+  .stage {
+    width: 100%;
+    max-width: 1020px;
+    display: grid;
+    grid-template-columns: 1fr 290px;
+    gap: 14px;
+    flex: 1;
+  }
+
+  /* Tinder 觸控拖曳決策區 */
+  .swipe-arena {
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+  }
+
+  /* 左右方向提示軌 */
+  .swipe-guide-bar {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8rem;
+    font-weight: bold;
+    margin-bottom: 8px;
+    padding: 0 6px;
+  }
+  .guide-left { color: #38bdf8; }
+  .guide-center { color: var(--muted); font-weight: normal; font-size: 0.76rem; }
+  .guide-right { color: #fbbf24; }
+
+  /* 可拖曳的實體卡牌 */
+  .tinder-card-wrap {
+    width: 100%;
+    max-width: 560px;
+    position: relative;
+    touch-action: pan-y; /* 允許垂直捲動頁面，水平拖曳完全交給卡牌 */
+    user-select: none;
+    margin: 4px 0 12px 0;
+  }
+  .tinder-card {
+    background: linear-gradient(160deg, #162238 0%, #0d1526 100%);
+    border: 2px solid #475569;
+    border-radius: 18px;
+    padding: 20px 22px;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+    cursor: grab;
+    position: relative;
+    overflow: hidden;
+    transform-origin: 50% 85%;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, box-shadow 0.2s;
+  }
+  .tinder-card.dragging {
+    cursor: grabbing;
+    transition: none;
+  }
+  .tinder-card.staged-L {
+    border-color: #38bdf8;
+    box-shadow: -8px 12px 30px rgba(56, 189, 248, 0.28);
+  }
+  .tinder-card.staged-R {
+    border-color: #fbbf24;
+    box-shadow: 8px 12px 30px rgba(251, 191, 36, 0.28);
+  }
+
+  /* Tinder 經典左右傾斜印章 (Stamp) */
+  .swipe-stamp {
+    position: absolute;
+    top: 18px;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 1.05rem;
+    font-weight: 900;
+    letter-spacing: 1px;
+    border: 3px solid;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 10;
+    background: rgba(7, 13, 25, 0.85);
+  }
+  .stamp-left {
+    right: 18px;
+    color: #38bdf8;
+    border-color: #38bdf8;
+    transform: rotate(12deg);
+  }
+  .stamp-right {
+    left: 18px;
+    color: #fbbf24;
+    border-color: #fbbf24;
+    transform: rotate(-12deg);
+  }
+
+  .ev-tag {
+    display: inline-block;
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--blue);
+    border: 1px solid var(--blue);
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.76rem;
+    font-weight: bold;
+    margin-bottom: 8px;
+  }
+  .ev-title {
+    font-size: 1.22rem;
+    color: #fff;
+    margin-bottom: 10px;
+    line-height: 1.38;
+  }
+  .ev-desc {
+    font-size: 0.92rem;
+    color: #cbd5e1;
+    line-height: 1.65;
+    background: rgba(6, 11, 20, 0.75);
+    padding: 11px 13px;
+    border-radius: 10px;
+    border-left: 3px solid var(--amber);
+    margin-bottom: 14px;
+  }
+
+  /* 卡牌內部的左右選項對照預覽 */
+  .card-options-preview {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .opt-pill-box {
+    background: rgba(30, 41, 59, 0.75);
+    border: 1.5px solid #334155;
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .opt-pill-box.active-L {
+    border-color: #38bdf8;
+    background: rgba(56, 189, 248, 0.16);
+  }
+  .opt-pill-box.active-R {
+    border-color: #fbbf24;
+    background: rgba(251, 191, 36, 0.16);
+  }
+
+  /* 底部思辨提示與確認拍板列 */
+  .bottom-action-area {
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .debate-prompt {
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px dashed var(--blue);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.8rem;
+    color: #bae6fd;
+    line-height: 1.45;
+  }
+  .confirm-row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 8px;
+    align-items: center;
+  }
+  .btn-quick {
+    padding: 11px 14px;
+    border-radius: 9px;
+    border: 1px solid #475569;
+    background: #1e293b;
+    color: #fff;
+    font-weight: bold;
+    font-size: 0.84rem;
+    cursor: pointer;
+  }
+  .btn-confirm {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 9px;
+    font-size: 0.96rem;
+    font-weight: bold;
+    cursor: pointer;
+    background: var(--green);
+    color: #000;
+  }
+  .btn-confirm:disabled {
+    background: #334155;
+    color: #94a3b8;
+    cursor: not-allowed;
+  }
+
+  /* 右側日誌 */
+  .side-log {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    max-height: 640px;
+    overflow-y: auto;
+  }
+  .log-entry {
+    background: #090e1a;
+    border-left: 3px solid var(--blue);
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    line-height: 1.45;
+  }
+  .log-entry.uturn { border-left-color: var(--red); background: rgba(127, 29, 29, 0.25); }
+  .log-entry.loyal { border-left-color: var(--green); }
+
+  /* 彈窗 */
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.9);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    padding: 14px;
+  }
+  .modal-box {
+    background: var(--panel);
+    border: 2px solid var(--blue);
+    border-radius: 16px;
+    padding: 20px;
+    width: 100%;
+    max-width: 760px;
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+  .manifesto-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 10px 0;
+  }
+  .m-opt {
+    background: #151f33;
+    border: 2px solid #334155;
+    border-radius: 10px;
+    padding: 11px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .m-opt.selected { border-color: var(--amber); background: #172554; }
+  .hidden { display: none !important; }
+  @media (max-width: 840px) {
+    .meters-wrap { grid-template-columns: repeat(2, 1fr); }
+    .stage { grid-template-columns: 1fr; }
+    .card-options-preview { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🇹🇼 台灣轉型抉擇：1987 政策十字路口（觸控滑動版）</h1>
+  </div>
+  <div class="header-right">
+    <span class="pill" id="roundBadge" style="color:var(--blue);border-color:var(--blue);">第 1 / 10 關</span>
+    <span class="pill" id="turnTeamBadge" style="color:var(--amber);border-color:var(--amber);">單人執政模式</span>
+    <button class="btn-sm" onclick="location.reload()">🔄 重新開局</button>
+  </div>
+</header>
+
+<!-- 四大向度儀表板 -->
+<section class="meters-wrap">
+  <div class="meter-card" id="mCard_tech">
+    <div class="meter-top"><span>🔬 科技經濟</span><span id="mVal_tech">50</span></div>
+    <div class="meter-bar-bg"><div class="meter-bar-fill" id="mBar_tech" style="width:50%;background:#38bdf8;"></div></div>
+    <div class="meter-hint"><span>過低淘汰 / 過高過熱</span><span id="mDot_tech"></span></div>
+  </div>
+  <div class="meter-card" id="mCard_eco">
+    <div class="meter-top"><span>🌿 環境永續</span><span id="mVal_eco">50</span></div>
+    <div class="meter-bar-bg"><div class="meter-bar-fill" id="mBar_eco" style="width:50%;background:#34d399;"></div></div>
+    <div class="meter-hint"><span>過低公害 / 過高停滯</span><span id="mDot_eco"></span></div>
+  </div>
+  <div class="meter-card" id="mCard_pop">
+    <div class="meter-top"><span>🏛️ 民眾支持</span><span id="mVal_pop">50</span></div>
+    <div class="meter-bar-bg"><div class="meter-bar-fill" id="mBar_pop" style="width:50%;background:#fbbf24;"></div></div>
+    <div class="meter-hint"><span>過低下台 / 過高民粹</span><span id="mDot_pop"></span></div>
+  </div>
+  <div class="meter-card" id="mCard_eng">
+    <div class="meter-top"><span>⚡ 能源財政</span><span id="mVal_eng">50</span></div>
+    <div class="meter-bar-bg"><div class="meter-bar-fill" id="mBar_eng" style="width:50%;background:#c084fc;"></div></div>
+    <div class="meter-hint"><span>過低限電 / 過高壟斷</span><span id="mDot_eng"></span></div>
+  </div>
+</section>
+
+<!-- 執政理念承諾條 -->
+<div class="manifesto-banner">
+  <div>
+    <span style="color:var(--muted);">📜 執政核心理念承諾：</span>
+    <strong id="activeManifestoName" style="color:var(--amber);">尚未設定</strong>
+    <span id="activeManifestoRule" style="font-size:0.75rem;color:#cbd5e1;margin-left:6px;"></span>
+  </div>
+  <div>
+    <span style="color:var(--muted);">政治誠信：</span>
+    <strong id="consistencyBadge" style="color:var(--green);">堅守 0 次 ｜ 髮夾彎 0 次</strong>
+  </div>
+</div>
+
+<main class="stage">
+  <!-- 中央 Tinder 觸控左右滑動決策舞台 -->
+  <section class="swipe-arena">
+    <div class="swipe-guide-bar">
+      <span class="guide-left">⬅️ 手指／滑鼠向左滑：選方案 A</span>
+      <span class="guide-center">👆 按住卡片左右拖曳，放開鎖定預選</span>
+      <span class="guide-right">向右滑：選方案 B ➡️</span>
+    </div>
+
+    <div class="tinder-card-wrap">
+      <div class="tinder-card" id="swipeCard">
+        <div class="swipe-stamp stamp-left" id="stampL">⬅️ 選擇方案 A</div>
+        <div class="swipe-stamp stamp-right" id="stampR">選擇方案 B ➡️</div>
+
+        <span class="ev-tag" id="evYearTag">1988 年</span>
+        <h2 class="ev-title" id="evTitle">載入中...</h2>
+        <div class="ev-desc" id="evDesc">...</div>
+
+        <div class="card-options-preview">
+          <div class="opt-pill-box" id="boxOptL" onclick="stageChoice('L')">
+            <div style="color:#38bdf8;font-weight:bold;margin-bottom:3px;">⬅️ 左滑：方案 A</div>
+            <div id="textChoiceL">...</div>
+            <div style="font-size:0.72rem;color:#94a3b8;margin-top:5px;" id="impChoiceL">波動向度：...</div>
+          </div>
+          <div class="opt-pill-box" id="boxOptR" onclick="stageChoice('R')">
+            <div style="color:#fbbf24;font-weight:bold;margin-bottom:3px;">➡️ 右滑：方案 B</div>
+            <div id="textChoiceR">...</div>
+            <div style="font-size:0.72rem;color:#94a3b8;margin-top:5px;" id="impChoiceR">波動向度：...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-action-area">
+      <div class="debate-prompt" id="debateBox">
+        💬 <strong>Chromebook 觸控操作：</strong>用手指按住卡片往左或往右滑動（也可直接點選卡片內的 A / B 框），滑動放開後會先鎖定預選，方便同組討論 30 秒再按「確認拍板」！
+      </div>
+      <div class="confirm-row">
+        <button class="btn-quick" onclick="stageChoice('L')" title="或按鍵盤左方向鍵">⬅️ 預選 A</button>
+        <button class="btn-confirm" id="btnConfirmDecision" disabled onclick="confirmStagedChoice()">
+          請先左右滑動卡片選擇方案
+        </button>
+        <button class="btn-quick" onclick="stageChoice('R')" title="或按鍵盤右方向鍵">預選 B ➡️</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 右側日誌 -->
+  <aside class="side-log">
+    <div id="multiTeamBoard" class="hidden" style="border-bottom:1px solid var(--border);padding-bottom:8px;">
+      <strong style="font-size:0.84rem;color:var(--amber);">🏫 各組執政狀態一覽</strong>
+      <div id="teamStatusList" style="margin-top:6px;display:flex;flex-direction:column;gap:5px;"></div>
+    </div>
+    <strong style="font-size:0.84rem;color:var(--blue);">📜 施政軌跡與選民反應日誌</strong>
+    <div id="historyLogList" style="display:flex;flex-direction:column;gap:7px;">
+      <div style="font-size:0.78rem;color:var(--muted);">滑動卡片並拍板決策後，這裡會記錄每次是否引發「政策髮夾彎」以及四大向度的變化。</div>
+    </div>
+  </aside>
+</main>
+
+<!-- ==================== 開局設定彈窗 ==================== -->
+<div class="modal-mask" id="setupModal">
+  <div class="modal-box">
+    <h2 style="color:var(--amber);margin-bottom:6px;">🇹🇼 1987 台灣政策十字路口：開局理念宣誓</h2>
+    <p style="font-size:0.85rem;color:var(--muted);line-height:1.55;margin-bottom:12px;">
+      用手指左右滑動決策卡，同時平衡<strong>「🔬科技經濟、🌿環境永續、🏛️民眾支持、⚡能源財政」</strong>四大向度（任一項歸 <code>0</code> 或衝破 <code>100</code> 都會導致執政失敗）。<br>
+      <span style="color:#fde68a;">⚠️ 重要規則：開局先選定的「政策走向」就是你們對選民的承諾——若後續滑向背離承諾的選項，將觸發<strong>「政策髮夾彎」</strong>並重扣民意！</span>
+    </p>
+
+    <div style="display:flex;gap:10px;margin-bottom:12px;">
+      <button id="modeBtn1" onclick="setMode(1)" class="btn-sm" style="flex:1;padding:9px;border-color:var(--amber);font-weight:bold;">🧑‍💻 單人／單組體驗模式</button>
+      <button id="modeBtnMulti" onclick="setMode(3)" class="btn-sm" style="flex:1;padding:9px;font-weight:bold;">🏫 全班分組輪流模式（3 組同台）</button>
+    </div>
+
+    <div id="teamSetupContainer"></div>
+
+    <button onclick="startGame()" style="width:100%;padding:12px;margin-top:10px;background:var(--green);color:#000;font-weight:bold;font-size:1rem;border:none;border-radius:9px;cursor:pointer;">
+      🚀 宣誓就職，開始觸控滑動決策！
+    </button>
+  </div>
+</div>
+
+<!-- ==================== 結果揭曉 / 終局診斷彈窗 ==================== -->
+<div class="modal-mask hidden" id="resultModal">
+  <div class="modal-box" style="max-width:640px;">
+    <h2 id="resTitle" style="color:var(--amber);margin-bottom:10px;">📊 決策結果揭曉</h2>
+    <div id="resBody" style="font-size:0.92rem;line-height:1.65;margin-bottom:14px;"></div>
+    <button id="resNextBtn" onclick="closeResultAndAdvance()" style="width:100%;padding:11px;background:var(--blue);color:#000;font-weight:bold;font-size:0.95rem;border:none;border-radius:8px;cursor:pointer;">
+      繼續下一關 ➡️
+    </button>
+  </div>
+</div>
+
+<script>
+const MANIFESTOS = {
+  green: {
+    id: 'green',
+    name: '🌿 綠色永續家園',
+    desc: '承諾把環境保護與世代正義放在首位，反對高污染開發。',
+    rule: '偏好「永續／保育」；若選擇高污染開發將觸發髮夾彎！',
+    init: { tech: 45, eco: 62, pop: 52, eng: 45 }
+  },
+  econ: {
+    id: 'econ',
+    name: '🏭 經濟奇蹟優先',
+    desc: '承諾全力衝刺工業產值、供電穩定與外銷競爭力。',
+    rule: '偏好「產業／供電／效率」；若停工限電將觸發髮夾彎！',
+    init: { tech: 62, eco: 42, pop: 50, eng: 58 }
+  },
+  digital: {
+    id: 'digital',
+    name: '💻 數位智慧島嶼',
+    desc: '承諾以科技創新、資訊透明與智慧基礎建設引領台灣轉型。',
+    rule: '偏好「科技研發／資訊公開」；若走保守管制將觸發髮夾彎！',
+    init: { tech: 60, eco: 50, pop: 50, eng: 48 }
+  },
+  justice: {
+    id: 'justice',
+    name: '⚖️ 制度與社會正義',
+    desc: '承諾重視環評法規、食安審查、偏鄉公平與公民權利。',
+    rule: '偏好「法規審查／公平保障」；若忽略審查將觸發髮夾彎！',
+    init: { tech: 46, eco: 55, pop: 60, eng: 45 }
+  }
+};
+
+const CARDS = [
+  {
+    year: '1988 年・解嚴初期工業衝突',
+    title: '石化工業區擴建與地方圍廠抗議',
+    desc: '南部石化工業區準備擴建新輕油裂解廠，帶動龐大出口產值；但當地漁民與居民因長期廢水與空污圍廠抗議，要求立刻停工。',
+    L: {
+      text: '勒令暫停擴建，要求先通過嚴格環境影響評估與排放標準',
+      stance: ['green', 'justice'],
+      fx: { tech: -8, eco: 14, pop: 6, eng: -8 },
+      note: '環評制度確立、污染受控，但短期石化原料與電力投資放緩。'
+    },
+    R: {
+      text: '動用公權力排除圍廠抗議，發放地方回饋金確保如期投產',
+      stance: ['econ'],
+      fx: { tech: 14, eco: -15, pop: -10, eng: 12 },
+      note: '工業產值與能源供應大增，但空污與強硬手段引發廣泛民怨。'
+    }
+  },
+  {
+    year: '1989 年・夏季限電危機',
+    title: '科學園區用電暴增與能源路線抉擇',
+    desc: '半導體與製造業用電量創新高，台電備轉容量跌破警戒線，科學園區面臨跳電危機，必須立刻拍板能源對策。',
+    L: {
+      text: '重啟大型火力與核能機組全速發電，優先確保工廠不斷電',
+      stance: ['econ'],
+      fx: { tech: 10, eco: -14, pop: -8, eng: 18 },
+      note: '供電瞬間充裕、產業安心擴廠，但碳排暴增與核廢爭議升溫。'
+    },
+    R: {
+      text: '實施工業尖峰限電與時間電價，將預算轉投太陽能與風電研發',
+      stance: ['green', 'digital'],
+      fx: { tech: -4, eco: 14, pop: 4, eng: -10 },
+      note: '再生能源與節能技術起步，但短期工廠限電引發企業界反彈。'
+    }
+  },
+  {
+    year: '1990 年・報禁解除與資訊爆炸',
+    title: '科技恐慌謠言與媒體言論管制難題',
+    desc: '報禁解除後新聞與新興網路論壇百花齊放，卻出現「基地台與變電所會導致絕症」的未經證實謠言，引發各地抗爭拆站。',
+    L: {
+      text: '撥款推動全民科學與媒體識讀教育，成立公開透明闢謠平台',
+      stance: ['digital', 'justice'],
+      fx: { tech: 8, eco: 4, pop: 10, eng: -6 },
+      note: '公民理性討論風氣提升，社會對科技建設的信任度穩健增加。'
+    },
+    R: {
+      text: '授權新聞與情治單位直接下架爭議報導並重罰刊登媒體',
+      stance: ['econ'],
+      fx: { tech: 6, eco: 0, pop: -15, eng: 4 },
+      note: '建設阻力暫時消失，但輿論痛批政府走回威權老路、民意大跌！'
+    }
+  },
+  {
+    year: '1991 年・生技農業與食安把關',
+    title: '抗病蟲害基改作物是否提前開放上市？',
+    desc: '本土生技團隊研發出高產量基改農作物，能大幅降低農藥使用並增加糧食出口，但尚未完成長期人體安全追蹤。',
+    L: {
+      text: '堅持完成完整三期安全審查，並立法強制所有產品明確標示',
+      stance: ['justice', 'green'],
+      fx: { tech: 4, eco: 8, pop: 10, eng: -6 },
+      note: '消費者對政府食安把關充滿信心，但商業量產時程延後兩年。'
+    },
+    R: {
+      text: '搶攻國際農業市場，立即核准全面商業量產上市',
+      stance: ['econ', 'digital'],
+      fx: { tech: 14, eco: -6, pop: -12, eng: 10 },
+      note: '農業生技外銷收益大增，但缺乏標示引發家長與消保團體恐慌。'
+    }
+  },
+  {
+    year: '1992 年・智慧財產權國際談判',
+    title: '取締盜版軟體與半導體專利保護法',
+    desc: '國際貿易談判代表要求台灣嚴格取締盜版軟體與仿冒晶片設計，否則將祭出關稅制裁；但本土中小企業抱怨授權金過高。',
+    L: {
+      text: '全面立法保護智慧財產權，並設立本土自主研發補助基金',
+      stance: ['digital', 'justice'],
+      fx: { tech: 14, eco: 2, pop: 4, eng: -10 },
+      note: '贏得國際科技大廠信任、研發能量躍升，但短期國庫支出大增。'
+    },
+    R: {
+      text: '採取寬鬆查緝態度，讓本土工廠以最低成本快速複製國外技術',
+      stance: ['econ'],
+      fx: { tech: 6, eco: -4, pop: -8, eng: 12 },
+      note: '中小企業短期獲利豐厚，但國際形象受損並引發貿易報復隱憂。'
+    }
+  },
+  {
+    year: '1993 年・高山濫墾與衛星執法',
+    title: '高山高冷蔬菜濫墾與水土保持危機',
+    desc: '中央山脈集水區出現大量違法開墾的高冷蔬菜園與民宿，每逢颱風便爆發嚴重土石流威脅下游水庫與居民。',
+    L: {
+      text: '運用衛星遙測與 GPS 攝影機嚴格取締，強制拆除並造林復育',
+      stance: ['green', 'digital'],
+      fx: { tech: 4, eco: 16, pop: 8, eng: -8 },
+      note: '山林與水庫集水區恢復生機，科技執法獲得環保界高度肯定。'
+    },
+    R: {
+      text: '輔導現有業者就地合法並課徵觀光稅，維持山區農業與旅遊收益',
+      stance: ['econ'],
+      fx: { tech: 6, eco: -14, pop: -6, eng: 10 },
+      note: '山區短期觀光與稅收增加，但水土保持惡化埋下災害隱憂。'
+    }
+  },
+  {
+    year: '1995 年・全民健保與醫療大數據',
+    title: '全民健保上路後的財務與雲端病歷難題',
+    desc: '全民健康保險正式開辦，民眾就醫獲得保障，但龐大醫療支出與「是否建立全國雲端醫療資料庫」引發財政與隱私爭論。',
+    L: {
+      text: '擴大健保給付並嚴格規範個資隱私，優先保障弱勢與偏鄉醫療',
+      stance: ['justice', 'green'],
+      fx: { tech: 2, eco: 4, pop: 14, eng: -12 },
+      note: '民意支持度大幅攀升，但健保財務與政府預算壓力沉重。'
+    },
+    R: {
+      text: '提高就醫自負額，並開放生技藥廠申請去識別化醫療數據研發',
+      stance: ['digital', 'econ'],
+      fx: { tech: 14, eco: 0, pop: -10, eng: 10 },
+      note: '生技研發與財政體質大幅強化，但基層民眾抱怨看病負擔變重。'
+    }
+  },
+  {
+    year: '1996 年・網際網路與城鄉數位落差',
+    title: '高速光纖與 AI 算力資源該投向哪裡？',
+    desc: '網際網路浪潮席捲全球，國家預算有限，究竟要集中資源打造都會科技園區，還是優先普及偏鄉校園網路？',
+    L: {
+      text: '推動「偏鄉數位關懷與班班有網路」，縮小城鄉教育與資訊落差',
+      stance: ['justice', 'digital'],
+      fx: { tech: 6, eco: 4, pop: 12, eng: -8 },
+      note: '偏鄉家長與教育界一致讚好，全島人才基礎更加均衡。'
+    },
+    R: {
+      text: '集中資源打造科學園區超高速光纖與大型資料中心，全力拼出口',
+      stance: ['econ', 'digital'],
+      fx: { tech: 16, eco: -8, pop: -6, eng: 6 },
+      note: '科技業產值爆發性成長，但城鄉落差擴大且機房耗電量驚人。'
+    }
+  },
+  {
+    year: '1997 年・毒廢棄物非法棄置事件',
+    title: '科技與工業有毒廢料偷倒偏鄉溪流',
+    desc: '不肖清運業者將含重金屬與有毒溶劑的事業廢棄物偷倒在河川上游，導致下游農田休耕、魚群暴斃，媒體全面報導。',
+    L: {
+      text: '重罰黑心廠商並建置有毒廢棄物 GPS 全程追蹤系統，公開資訊',
+      stance: ['green', 'justice', 'digital'],
+      fx: { tech: 4, eco: 16, pop: 12, eng: -8 },
+      note: '科技執法展現決心，環境永續與政府公信力雙雙大幅回升！'
+    },
+    R: {
+      text: '低調要求廠商私下清理，避免擴大懲處影響外資來台設廠信心',
+      stance: ['econ'],
+      fx: { tech: 8, eco: -15, pop: -16, eng: 8 },
+      note: '消息走漏後引發全國輿論怒火，民眾痛批官商護航！'
+    }
+  },
+  {
+    year: '1999 年・強震防災與電網韌性重建',
+    title: '中台灣強震重創高壓輸電幹線後的重建路線',
+    desc: '大地震震垮中北部高壓電塔，全台面臨分區輪流限電，科學園區每天損失數十億元，災後電網該如何重建？',
+    L: {
+      text: '發展分散式再生能源與社區智慧微電網，提升全島抗災韌性',
+      stance: ['green', 'digital'],
+      fx: { tech: 6, eco: 14, pop: 10, eng: -6 },
+      note: '前瞻微電網與綠能轉型深獲肯定，島嶼長期能源安全大幅提升。'
+    },
+    R: {
+      text: '以最短時間搶修傳統超高壓電塔與大型電廠，優先恢復工業供電',
+      stance: ['econ'],
+      fx: { tech: 12, eco: -8, pop: -4, eng: 14 },
+      note: '科學園區以最快速度復工，但民生限電較久且未解決集中電網風險。'
+    }
+  }
+];
+
+let state = {
+  teamCount: 1,
+  teams: [],
+  curTeamIdx: 0,
+  roundIdx: 0,
+  stagedSide: null
+};
+let selectedManifestos = ['green', 'econ', 'digital'];
+
+function setMode(cnt) {
+  state.teamCount = cnt;
+  document.getElementById('modeBtn1').style.borderColor = cnt === 1 ? '#fbbf24' : '#334155';
+  document.getElementById('modeBtnMulti').style.borderColor = cnt > 1 ? '#fbbf24' : '#334155';
+  renderSetupTeams();
+}
+
+function renderSetupTeams() {
+  const wrap = document.getElementById('teamSetupContainer');
+  wrap.innerHTML = '';
+  for (let i = 0; i < state.teamCount; i++) {
+    const label = state.teamCount === 1 ? '選擇你們的開局「執政理念承諾」：' : `第 ${i+1} 組 — 選擇開局「執政理念承諾」：`;
+    const curM = selectedManifestos[i] || 'green';
+    const cardsHTML = Object.values(MANIFESTOS).map(m => `
+      <div class="m-opt ${curM === m.id ? 'selected' : ''}" onclick="pickManifesto(${i}, '${m.id}')">
+        <div style="font-weight:bold;font-size:0.9rem;color:#fff;">${m.name}</div>
+        <div style="font-size:0.75rem;color:#94a3b8;margin-top:3px;">${m.desc}</div>
+      </div>
+    `).join('');
+    wrap.innerHTML += `
+      <div style="margin-bottom:10px;background:#090e1a;padding:10px;border-radius:10px;border:1px solid #334155;">
+        <div style="font-size:0.84rem;font-weight:bold;color:var(--blue);margin-bottom:6px;">${label}</div>
+        <div class="manifesto-grid">${cardsHTML}</div>
+      </div>
+    `;
+  }
+}
+
+function pickManifesto(teamIdx, mId) {
+  selectedManifestos[teamIdx] = mId;
+  renderSetupTeams();
+}
+
+function startGame() {
+  state.teams = [];
+  for (let i = 0; i < state.teamCount; i++) {
+    const mKey = selectedManifestos[i] || 'green';
+    const m = MANIFESTOS[mKey];
+    state.teams.push({
+      id: i,
+      name: state.teamCount === 1 ? '玩家執政團隊' : `第 ${i+1} 組`,
+      manifestoKey: mKey,
+      meters: { ...m.init },
+      loyalCount: 0,
+      uturnCount: 0,
+      alive: true,
+      failReason: '',
+      logs: []
+    });
+  }
+  state.curTeamIdx = 0;
+  state.roundIdx = 0;
+  state.stagedSide = null;
+  document.getElementById('setupModal').classList.add('hidden');
+  renderAll();
+}
+
+// ==================== Tinder 觸控與滑鼠左右拖曳手勢引擎 ====================
+const swipeCard = document.getElementById('swipeCard');
+const stampL = document.getElementById('stampL');
+const stampR = document.getElementById('stampR');
+let pointerActive = false;
+let startX = 0;
+let currentDeltaX = 0;
+
+swipeCard.addEventListener('pointerdown', (e) => {
+  // 如果點到內部的選項按鈕，交給 click 處理
+  if (e.target.closest('.opt-pill-box')) return;
+  pointerActive = true;
+  startX = e.clientX;
+  currentDeltaX = 0;
+  swipeCard.classList.add('dragging');
+  swipeCard.setPointerCapture(e.pointerId);
+});
+
+swipeCard.addEventListener('pointermove', (e) => {
+  if (!pointerActive) return;
+  currentDeltaX = e.clientX - startX;
+  const rotateDeg = currentDeltaX * 0.045;
+  swipeCard.style.transform = `translateX(${currentDeltaX}px) rotate(${rotateDeg}deg)`;
+
+  const ratio = Math.min(1, Math.abs(currentDeltaX) / 85);
+  if (currentDeltaX < -15) {
+    stampL.style.opacity = ratio;
+    stampR.style.opacity = 0;
+  } else if (currentDeltaX > 15) {
+    stampR.style.opacity = ratio;
+    stampL.style.opacity = 0;
+  } else {
+    stampL.style.opacity = 0;
+    stampR.style.opacity = 0;
+  }
+});
+
+function handlePointerRelease(e) {
+  if (!pointerActive) return;
+  pointerActive = false;
+  swipeCard.classList.remove('dragging');
+  if (e && e.pointerId !== undefined) {
+    try { swipeCard.releasePointerCapture(e.pointerId); } catch (_) {}
+  }
+
+  // 滑動超過 65px 即鎖定預選該側方案（保留二次確認，避免誤觸！）
+  if (currentDeltaX <= -65) {
+    stageChoice('L');
+  } else if (currentDeltaX >= 65) {
+    stageChoice('R');
+  } else {
+    // 滑動距離不足，彈回原位
+    applyCardRestingPose();
+  }
+}
+
+swipeCard.addEventListener('pointerup', handlePointerRelease);
+swipeCard.addEventListener('pointercancel', handlePointerRelease);
+
+// 支援鍵盤左右方向鍵預選
+window.addEventListener('keydown', (e) => {
+  if (!document.getElementById('setupModal').classList.contains('hidden')) return;
+  if (!document.getElementById('resultModal').classList.contains('hidden')) return;
+  if (e.key === 'ArrowLeft') stageChoice('L');
+  if (e.key === 'ArrowRight') stageChoice('R');
+});
+
+function applyCardRestingPose() {
+  swipeCard.classList.remove('staged-L', 'staged-R');
+  if (state.stagedSide === 'L') {
+    swipeCard.classList.add('staged-L');
+    swipeCard.style.transform = 'translateX(-16px) rotate(-2.2deg)';
+    stampL.style.opacity = 1;
+    stampR.style.opacity = 0;
+  } else if (state.stagedSide === 'R') {
+    swipeCard.classList.add('staged-R');
+    swipeCard.style.transform = 'translateX(16px) rotate(2.2deg)';
+    stampR.style.opacity = 1;
+    stampL.style.opacity = 0;
+  } else {
+    swipeCard.style.transform = 'translateX(0px) rotate(0deg)';
+    stampL.style.opacity = 0;
+    stampR.style.opacity = 0;
+  }
+}
+
+function stageChoice(side) {
+  state.stagedSide = side;
+  renderAll();
+}
+
+// ==================== 畫面渲染 ====================
+function renderAll() {
+  const team = state.teams[state.curTeamIdx];
+  const card = CARDS[state.roundIdx];
+  const m = MANIFESTOS[team.manifestoKey];
+
+  document.getElementById('roundBadge').textContent = `第 ${state.roundIdx + 1} / ${CARDS.length} 關`;
+  document.getElementById('turnTeamBadge').textContent = state.teamCount === 1
+    ? `${team.name}`
+    : `輪到：${team.name} 決策中`;
+
+  ['tech', 'eco', 'pop', 'eng'].forEach(k => {
+    const val = team.meters[k];
+    document.getElementById(`mVal_${k}`).textContent = `${val} / 100`;
+    const bar = document.getElementById(`mBar_${k}`);
+    bar.style.width = `${Math.min(100, Math.max(0, val))}%`;
+    if (val <= 20 || val >= 85) bar.style.background = '#ef4444';
+    else {
+      const colors = { tech: '#38bdf8', eco: '#34d399', pop: '#fbbf24', eng: '#c084fc' };
+      bar.style.background = colors[k];
+    }
+    document.getElementById(`mCard_${k}`).classList.remove('affected');
+    document.getElementById(`mDot_${k}`).innerHTML = '';
+  });
+
+  document.getElementById('activeManifestoName').textContent = m.name;
+  document.getElementById('activeManifestoRule').textContent = `（${m.rule}）`;
+  document.getElementById('consistencyBadge').textContent = `堅守 ${team.loyalCount} 次 ｜ 髮夾彎 ${team.uturnCount} 次`;
+  document.getElementById('consistencyBadge').style.color = team.uturnCount > 0 ? '#fca5a5' : '#34d399';
+
+  document.getElementById('evYearTag').textContent = card.year;
+  document.getElementById('evTitle').textContent = card.title;
+  document.getElementById('evDesc').textContent = card.desc;
+
+  document.getElementById('textChoiceL').textContent = card.L.text;
+  document.getElementById('textChoiceR').textContent = card.R.text;
+  document.getElementById('impChoiceL').textContent = `波動向度：${formatAffectedIcons(card.L.fx)}`;
+  document.getElementById('impChoiceR').textContent = `波動向度：${formatAffectedIcons(card.R.fx)}`;
+
+  document.getElementById('boxOptL').classList.toggle('active-L', state.stagedSide === 'L');
+  document.getElementById('boxOptR').classList.toggle('active-R', state.stagedSide === 'R');
+  applyCardRestingPose();
+
+  const btnConf = document.getElementById('btnConfirmDecision');
+  if (!state.stagedSide) {
+    btnConf.disabled = true;
+    btnConf.textContent = '請先左右滑動卡片選擇方案';
+    document.getElementById('debateBox').innerHTML = `💬 <strong>Chromebook 觸控操作：</strong>用手指按住卡片往左或往右滑動（也可直接點選卡片內的 A / B 框），滑動放開後會先鎖定預選，方便同組討論 30 秒再按「確認拍板」！`;
+  } else {
+    const picked = card[state.stagedSide];
+    const isConsistent = picked.stance.includes(team.manifestoKey);
+    btnConf.disabled = false;
+    btnConf.textContent = `✅ 確認拍板：執行方案 ${state.stagedSide === 'L' ? 'A' : 'B'}`;
+    Object.keys(picked.fx).forEach(k => {
+      if (picked.fx[k] !== 0) {
+        document.getElementById(`mCard_${k}`).classList.add('affected');
+        document.getElementById(`mDot_${k}`).innerHTML = `<span class="impact-dot">將產生波動</span>`;
+      }
+    });
+    document.getElementById('debateBox').innerHTML = `
+      💬 <strong>組內 30 秒思辨檢核（已預選方案 ${state.stagedSide === 'L' ? 'A' : 'B'}）：</strong><br>
+      1. 這個選擇讓哪一群人受益、誰承擔代價？<br>
+      2. 路線檢核：你們開局承諾的是 <strong>${m.name}</strong>，${isConsistent ? '<span style="color:#34d399;">此選項符合你們的政策走向！</span>' : '<span style="color:#fca5a5;">⚠️ 注意：此選項與你們開局的政策走向衝突（恐引發髮夾彎扣民意）！</span>'}
+    `;
+  }
+
+  if (state.teamCount > 1) {
+    document.getElementById('multiTeamBoard').classList.remove('hidden');
+    document.getElementById('teamStatusList').innerHTML = state.teams.map((t, idx) => `
+      <div style="background:#090e1a;padding:6px 8px;border-radius:6px;border-left:3px solid ${idx===state.curTeamIdx?'#fbbf24':'#475569'};font-size:0.75rem;">
+        <strong>${t.name}</strong>（${MANIFESTOS[t.manifestoKey].name}）${t.alive ? '' : '❌已倒閣'}<br>
+        <span style="color:#94a3b8;">🔬${t.meters.tech} 🌿${t.meters.eco} 🏛️${t.meters.pop} ⚡${t.meters.eng}｜髮夾彎 ${t.uturnCount}次</span>
+      </div>
+    `).join('');
+  }
+
+  const logList = document.getElementById('historyLogList');
+  if (team.logs.length > 0) {
+    logList.innerHTML = team.logs.slice().reverse().map(l => `
+      <div class="log-entry ${l.type}">
+        <strong>${l.year}：${l.choiceTitle}</strong><br>
+        <span style="color:#cbd5e1;">${l.summary}</span>
+      </div>
+    `).join('');
+  }
+}
+
+function formatAffectedIcons(fx) {
+  const names = { tech: '🔬科技', eco: '🌿永續', pop: '🏛️民意', eng: '⚡能源' };
+  return Object.entries(fx).filter(([k, v]) => v !== 0).map(([k]) => names[k]).join('、');
+}
+
+// ==================== 確認拍板與髮夾彎判定 ====================
+function confirmStagedChoice() {
+  if (!state.stagedSide) return;
+  const team = state.teams[state.curTeamIdx];
+  const card = CARDS[state.roundIdx];
+  const picked = card[state.stagedSide];
+  const isConsistent = picked.stance.includes(team.manifestoKey);
+
+  const delta = { ...picked.fx };
+  let policyMsg = '';
+  let logType = 'normal';
+
+  if (isConsistent) {
+    team.loyalCount++;
+    delta.pop = (delta.pop || 0) + 4;
+    policyMsg = `<div style="color:#34d399;font-weight:bold;margin-top:6px;">✅ 堅守政見承諾（${MANIFESTOS[team.manifestoKey].name}）：選民肯定施政一貫性，民眾支持額外 +4！</div>`;
+    logType = 'loyal';
+  } else {
+    team.uturnCount++;
+    delta.pop = (delta.pop || 0) - 9;
+    policyMsg = `<div style="color:#f87171;font-weight:bold;margin-top:6px;">⚠️ 政策髮夾彎警報！你們當初承諾「${MANIFESTOS[team.manifestoKey].name}」，此舉嚴重背離核心理念，遭在野與選民抨擊（民眾支持額外 -9）！</div>`;
+    logType = 'uturn';
+  }
+
+  ['tech', 'eco', 'pop', 'eng'].forEach(k => {
+    team.meters[k] = Math.min(100, Math.max(0, team.meters[k] + (delta[k] || 0)));
+  });
+
+  const deltaStr = [
+    `🔬科技 ${delta.tech >= 0 ? '+' : ''}${delta.tech || 0}`,
+    `🌿永續 ${delta.eco >= 0 ? '+' : ''}${delta.eco || 0}`,
+    `🏛️民意 ${delta.pop >= 0 ? '+' : ''}${delta.pop || 0}`,
+    `⚡能源 ${delta.eng >= 0 ? '+' : ''}${delta.eng || 0}`
+  ].join(' ｜ ');
+
+  team.logs.push({
+    year: card.year.split('・')[0],
+    choiceTitle: picked.text.slice(0, 16) + '...',
+    summary: `${isConsistent ? '✅符合理念' : '⚠️政策髮夾彎'}（${deltaStr}）`,
+    type: logType
+  });
+
+  const crisis = checkCrisis(team);
+  if (crisis) {
+    team.alive = false;
+    team.failReason = crisis;
+  }
+
+  state.stagedSide = null;
+  renderAll();
+
+  document.getElementById('resTitle').textContent = crisis ? `🚨 ${team.name} 觸發執政危機！` : `📊 ${team.name} — 決策結果揭曉`;
+  document.getElementById('resBody').innerHTML = `
+    <div style="background:#090e1a;padding:12px;border-radius:8px;border-left:4px solid var(--blue);margin-bottom:10px;">
+      <div style="font-size:0.82rem;color:var(--muted);">你們拍板了：<strong>${picked.text}</strong></div>
+      <p style="margin-top:6px;">${picked.note}</p>
+      ${policyMsg}
+    </div>
+    <div style="background:#1e293b;padding:10px;border-radius:8px;font-weight:bold;color:var(--amber);font-size:0.88rem;">
+      本回合四向度實際變動：${deltaStr}
+    </div>
+    ${crisis ? `<div style="margin-top:10px;padding:10px;background:rgba(127,29,29,0.45);border:1px solid #ef4444;border-radius:8px;color:#fecaca;"><strong>💥 執政失敗原因：</strong>${crisis}</div>` : ''}
+  `;
+  document.getElementById('resultModal').classList.remove('hidden');
+}
+
+function checkCrisis(team) {
+  const m = team.meters;
+  if (m.tech <= 0) return '🔬 科技與經濟完全停滯，台灣在全球產業競爭中被邊緣化，內閣總辭下台！';
+  if (m.tech >= 100) return '🔬 盲目追求極端科技與工業過熱，引發結構性失業與社會失控！';
+  if (m.eco <= 0) return '🌿 環境永續徹底崩潰！嚴重公害、水土流失與國際綠色制裁迫使政府倒台！';
+  if (m.eco >= 100) return '🌿 實施極端零開發環保管制，導致工廠全面停擺、民生物資嚴重短缺！';
+  if (m.pop <= 0) return '🏛️ 民意支持度徹底歸零（多次政策髮夾彎與施政失當），全國大罷工迫使政府解散！';
+  if (m.pop >= 100) return '🏛️ 陷入無止盡的短期討好與民粹狂熱，國家失去長遠治理能力！';
+  if (m.eng <= 0) return '⚡ 能源與財政徹底枯竭！全台無限期大停電，基礎設施全面癱瘓！';
+  if (m.eng >= 100) return '⚡ 能源與重工業寡頭過度壟斷國家命脈，引發嚴重貪腐與反壟斷暴動！';
+  return null;
+}
+
+function closeResultAndAdvance() {
+  document.getElementById('resultModal').classList.add('hidden');
+  let nextIdx = state.curTeamIdx + 1;
+  while (nextIdx < state.teams.length && !state.teams[nextIdx].alive) nextIdx++;
+  if (nextIdx < state.teams.length) {
+    state.curTeamIdx = nextIdx;
+    renderAll();
+    return;
+  }
+  const anyAlive = state.teams.some(t => t.alive);
+  if (!anyAlive || state.roundIdx + 1 >= CARDS.length) {
+    showFinalSummary();
+    return;
+  }
+  state.roundIdx++;
+  state.curTeamIdx = state.teams.findIndex(t => t.alive);
+  renderAll();
+}
+
+function showFinalSummary() {
+  const scored = state.teams.map(t => {
+    const balanceScore = ['tech', 'eco', 'pop', 'eng'].reduce((acc, k) => {
+      return acc + (100 - Math.abs(50 - t.meters[k]) * 1.5);
+    }, 0);
+    const integrityBonus = t.loyalCount * 25 - t.uturnCount * 35;
+    const total = t.alive ? Math.max(50, Math.round(balanceScore + integrityBonus)) : 0;
+    return { team: t, total };
+  }).sort((a, b) => b.total - a.total);
+
+  let html = `<p style="font-size:0.86rem;color:var(--muted);margin-bottom:10px;">1987 至 2001 年轉型歷程結束！評分同時考量<strong>「四大向度動態平衡」</strong>與<strong>「競選理念一致性」</strong>：</p>`;
+  scored.forEach((item, i) => {
+    const t = item.team;
+    const m = MANIFESTOS[t.manifestoKey];
+    let verdict = '';
+    if (!t.alive) verdict = `❌ 任期中斷：${t.failReason}`;
+    else if (t.uturnCount === 0 && t.eco >= 55 && t.tech >= 55) verdict = '🌟 【理想與平衡兼備的政治家】：始終堅守競選承諾，並在科技與環境之間走出了穩健的永續道路。';
+    else if (t.uturnCount >= 3) verdict = '🔄 【隨風向搖擺的務實派】：雖然撐過了任期，但多次政策髮夾彎嚴重消耗了選民信任，留下誠信爭議。';
+    else if (t.meters.tech > t.meters.eco + 20) verdict = '🏭 【先發展後治理路線】：成功推升了科技與能源實力，但環境永續指標偏低，下一代將面臨生態修復考驗。';
+    else verdict = '⚖️ 【穩健平衡執政團隊】：在多重利益衝突中小心維持了社會穩定與基本運作。';
+
+    html += `
+      <div style="background:#090e1a;padding:12px;border-radius:10px;border-left:4px solid ${t.alive ? '#34d399' : '#ef4444'};margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>第 ${i+1} 名：${t.name}（承諾：${m.name}）</strong>
+          <strong style="color:var(--amber);font-size:1.05rem;">${t.alive ? item.total + ' 分' : '執政失敗'}</strong>
+        </div>
+        <div style="font-size:0.78rem;color:#94a3b8;margin:4px 0;">
+          🔬科技 ${t.meters.tech} ｜ 🌿永續 ${t.meters.eco} ｜ 🏛️民意 ${t.meters.pop} ｜ ⚡能源 ${t.meters.eng} ｜ 堅守 ${t.loyalCount} 次 ／ 髮夾彎 ${t.uturnCount} 次
+        </div>
+        <div style="font-size:0.82rem;color:#bae6fd;background:rgba(56,189,248,0.08);padding:6px 8px;border-radius:6px;margin-top:4px;">
+          ${verdict}
+        </div>
+      </div>
+    `;
+  });
+
+  document.getElementById('resTitle').textContent = '🏆 2001 年台灣政策十字路口 — 最終執政診斷書';
+  document.getElementById('resBody').innerHTML = html;
+  const btn = document.getElementById('resNextBtn');
+  btn.textContent = '🔄 重新開始新的一局';
+  btn.onclick = () => location.reload();
+  document.getElementById('resultModal').classList.remove('hidden');
+}
+
+renderSetupTeams();
+</script>
+</body>
+</html>
