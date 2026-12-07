@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>台灣轉型抉擇：1987–2001 逐年執政與在野對決（Chromebook 觸控版）</title>
+<title>台灣轉型抉擇：1987–2001 朝野即時連線對決（第23版）</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
   :root {
     --bg: #070d19;
@@ -30,77 +31,154 @@
     overflow-x: hidden;
   }
 
-  /* 頂部標題列 */
   header {
     width: 100%;
-    max-width: 1060px;
+    max-width: 1040px;
     background: rgba(15, 23, 42, 0.94);
     border: 1px solid var(--border);
     border-radius: 12px;
-    padding: 9px 14px;
+    padding: 10px 16px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    gap: 8px;
   }
-  header h1 { font-size: 1.04rem; color: var(--blue); }
+  header h1 { font-size: 1.05rem; color: var(--blue); }
   .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .pill {
     background: #1e293b;
     border: 1px solid #475569;
-    padding: 4px 10px;
+    padding: 4px 11px;
     border-radius: 14px;
     font-size: 0.78rem;
     font-weight: bold;
   }
-  .election-pill {
-    background: rgba(239, 68, 68, 0.2);
+  .timer-pill {
+    background: rgba(251, 191, 36, 0.16);
+    border-color: var(--amber);
+    color: var(--amber);
+    font-family: monospace;
+    font-size: 0.88rem;
+  }
+  .timer-pill.urgent {
+    background: rgba(239, 68, 68, 0.25);
     border-color: var(--red);
     color: #fca5a5;
-    animation: pulse 1.6s infinite;
+    animation: pulse 1s infinite;
   }
-  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
-  button.btn-sm {
-    background: var(--card);
-    color: var(--text);
-    border: 1px solid var(--border);
-    padding: 5px 10px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 0.78rem;
-  }
-  button.btn-sm:hover { border-color: var(--blue); }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 
-  /* 四大發展量表 */
+  .container {
+    width: 100%;
+    max-width: 1040px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* 卡片與通用區塊 */
+  .box {
+    background: var(--panel);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    width: 100%;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+  }
+  .box-sm { max-width: 640px; }
+
+  .role-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin: 14px 0;
+  }
+  .role-card {
+    background: #151f33;
+    border: 2px solid #334155;
+    border-radius: 12px;
+    padding: 16px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.16s;
+  }
+  .role-card:hover { border-color: var(--blue); transform: translateY(-2px); }
+  .role-card.selected { border-color: var(--amber); background: #172554; }
+
+  input.code-input {
+    width: 100%;
+    background: #090e1a;
+    border: 2px solid #475569;
+    border-radius: 10px;
+    padding: 12px;
+    color: var(--amber);
+    font-size: 1.35rem;
+    font-weight: 900;
+    letter-spacing: 4px;
+    text-align: center;
+    text-transform: uppercase;
+    margin: 10px 0;
+  }
+  .btn-main {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.98rem;
+    font-weight: bold;
+    cursor: pointer;
+    background: var(--green);
+    color: #000;
+    transition: 0.15s;
+  }
+  .btn-main:disabled { background: #334155; color: #94a3b8; cursor: not-allowed; }
+  .btn-blue { background: var(--blue); color: #000; }
+  .btn-amber { background: var(--amber); color: #000; }
+
+  /* 政策走向選擇網格 */
+  .manifesto-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 14px 0;
+  }
+  .m-opt {
+    background: #151f33;
+    border: 2px solid #334155;
+    border-radius: 12px;
+    padding: 14px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .m-opt:hover { border-color: var(--blue); }
+  .m-opt.selected { border-color: var(--amber); background: #172554; }
+
+  /* ==================== 老師端專屬儀表板 ==================== */
   .meters-wrap {
     width: 100%;
-    max-width: 1060px;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 10px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
   }
   .meter-card {
-    background: var(--panel);
+    background: #090e1a;
     border: 1px solid var(--border);
     border-radius: 11px;
-    padding: 9px 12px;
-    transition: border-color 0.2s, box-shadow 0.2s;
-  }
-  .meter-card.affected {
-    border-color: var(--amber);
-    box-shadow: 0 0 14px rgba(251, 191, 36, 0.32);
+    padding: 10px 12px;
   }
   .meter-top {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    font-size: 0.84rem;
+    font-size: 0.85rem;
     font-weight: bold;
-    margin-bottom: 5px;
+    margin-bottom: 6px;
   }
   .meter-bar-bg {
-    height: 11px;
+    height: 12px;
     background: #1e293b;
     border-radius: 6px;
     overflow: hidden;
@@ -108,134 +186,79 @@
   .meter-bar-fill {
     height: 100%;
     border-radius: 6px;
-    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .meter-hint {
-    font-size: 0.7rem;
-    color: var(--muted);
-    margin-top: 4px;
-    display: flex;
-    justify-content: space-between;
-    min-height: 16px;
-  }
-  .impact-dot {
-    padding: 1px 6px;
-    border-radius: 4px;
-    background: rgba(251, 191, 36, 0.22);
-    color: var(--amber);
-    font-weight: bold;
-    font-size: 0.68rem;
+    transition: width 0.45s ease;
   }
 
-  /* 執政黨 vs 在野黨 雙陣營狀態與民意對比條 */
-  .parties-bar {
-    width: 100%;
-    max-width: 1060px;
+  .parties-status-grid {
     display: grid;
     grid-template-columns: 1fr 1.2fr 1fr;
-    gap: 10px;
-    margin-bottom: 12px;
+    gap: 12px;
+    margin-bottom: 14px;
   }
-  .party-box {
-    background: rgba(15, 23, 42, 0.92);
-    border: 1.5px solid #334155;
-    border-radius: 10px;
-    padding: 8px 12px;
-    font-size: 0.8rem;
-  }
-  .party-box.ruling { border-color: #38bdf8; }
-  .party-box.opp { border-color: #f59e0b; }
-  .party-box.active-turn { box-shadow: 0 0 16px rgba(56, 189, 248, 0.35); background: #13203b; }
-
-  .poll-center-box {
+  .party-card {
     background: #090e1a;
-    border: 1px solid #475569;
-    border-radius: 10px;
-    padding: 8px 12px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+    border: 1.5px solid #334155;
+    border-radius: 11px;
+    padding: 10px 14px;
+    font-size: 0.84rem;
   }
   .dual-poll-track {
-    height: 14px;
-    border-radius: 7px;
+    height: 18px;
+    border-radius: 9px;
     background: #1e293b;
     overflow: hidden;
     display: flex;
-    margin: 5px 0;
+    margin: 7px 0;
     border: 1px solid #475569;
   }
-  .poll-ruling-fill {
-    background: linear-gradient(90deg, #0284c7, #38bdf8);
-    transition: width 0.5s ease;
-  }
-  .poll-opp-fill {
-    background: linear-gradient(90deg, #d97706, #fbbf24);
-    transition: width 0.5s ease;
-  }
+  .poll-ruling-fill { background: linear-gradient(90deg, #0284c7, #38bdf8); transition: width 0.5s ease; }
+  .poll-opp-fill { background: linear-gradient(90deg, #d97706, #fbbf24); transition: width 0.5s ease; }
 
-  /* 主舞台 */
-  .stage {
+  /* ==================== 學生端：極簡純淨 Tinder 觸控滑動卡牌 ==================== */
+  .student-arena {
     width: 100%;
-    max-width: 1060px;
-    display: grid;
-    grid-template-columns: 1fr 300px;
-    gap: 14px;
-    flex: 1;
-  }
-
-  /* Tinder 觸控左右滑動決策區 */
-  .swipe-arena {
-    background: rgba(15, 23, 42, 0.68);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 14px;
+    max-width: 620px;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
     align-items: center;
+    gap: 12px;
   }
-  .swipe-guide-bar {
+  .swipe-guide {
     width: 100%;
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    font-size: 0.8rem;
+    font-size: 0.84rem;
     font-weight: bold;
-    margin-bottom: 6px;
-    padding: 0 6px;
+    padding: 0 8px;
   }
-
   .tinder-card-wrap {
     width: 100%;
-    max-width: 600px;
     position: relative;
     touch-action: pan-y;
     user-select: none;
-    margin: 4px 0 10px 0;
   }
   .tinder-card {
     background: linear-gradient(160deg, #162238 0%, #0d1526 100%);
     border: 2px solid #475569;
-    border-radius: 18px;
-    padding: 18px 20px;
-    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+    border-radius: 20px;
+    padding: 22px 24px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.6);
     cursor: grab;
     position: relative;
     overflow: hidden;
     transform-origin: 50% 85%;
-    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, box-shadow 0.2s;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s;
   }
   .tinder-card.dragging { cursor: grabbing; transition: none; }
-  .tinder-card.staged-L { border-color: #38bdf8; box-shadow: -8px 12px 30px rgba(56, 189, 248, 0.28); }
-  .tinder-card.staged-R { border-color: #fbbf24; box-shadow: 8px 12px 30px rgba(251, 191, 36, 0.28); }
+  .tinder-card.staged-L { border-color: #38bdf8; box-shadow: -8px 14px 32px rgba(56, 189, 248, 0.28); }
+  .tinder-card.staged-R { border-color: #fbbf24; box-shadow: 8px 14px 32px rgba(251, 191, 36, 0.28); }
 
   .swipe-stamp {
     position: absolute;
-    top: 16px;
+    top: 18px;
     padding: 6px 14px;
     border-radius: 8px;
-    font-size: 1rem;
+    font-size: 1.05rem;
     font-weight: 900;
     border: 3px solid;
     opacity: 0;
@@ -243,221 +266,98 @@
     z-index: 10;
     background: rgba(7, 13, 25, 0.88);
   }
-  .stamp-left { right: 16px; color: #38bdf8; border-color: #38bdf8; transform: rotate(12deg); }
-  .stamp-right { left: 16px; color: #fbbf24; border-color: #fbbf24; transform: rotate(-12deg); }
+  .stamp-left { right: 18px; color: #38bdf8; border-color: #38bdf8; transform: rotate(12deg); }
+  .stamp-right { left: 18px; color: #fbbf24; border-color: #fbbf24; transform: rotate(-12deg); }
 
   .ev-tag {
     display: inline-block;
-    background: rgba(56, 189, 248, 0.15);
+    background: rgba(56, 189, 248, 0.16);
     color: var(--blue);
     border: 1px solid var(--blue);
-    padding: 3px 10px;
+    padding: 4px 12px;
     border-radius: 12px;
-    font-size: 0.76rem;
+    font-size: 0.8rem;
     font-weight: bold;
-    margin-bottom: 6px;
+    margin-bottom: 10px;
   }
-  .ev-title { font-size: 1.18rem; color: #fff; margin-bottom: 8px; line-height: 1.38; }
+  .ev-title { font-size: 1.28rem; color: #fff; margin-bottom: 10px; line-height: 1.4; }
   .ev-desc {
-    font-size: 0.9rem;
+    font-size: 0.95rem;
     color: #cbd5e1;
-    line-height: 1.6;
+    line-height: 1.65;
     background: rgba(6, 11, 20, 0.78);
-    padding: 10px 12px;
+    padding: 12px 14px;
     border-radius: 10px;
     border-left: 3px solid var(--amber);
-    margin-bottom: 12px;
+    margin-bottom: 16px;
   }
-
-  /* 執政黨提案框（在野黨階段顯示） */
   .ruling-bill-banner {
-    background: rgba(56, 189, 248, 0.14);
+    background: rgba(56, 189, 248, 0.15);
     border: 1.5px solid #38bdf8;
     border-radius: 10px;
-    padding: 9px 12px;
-    margin-bottom: 12px;
-    font-size: 0.85rem;
-    line-height: 1.45;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 0.88rem;
+    line-height: 1.5;
   }
-
-  .card-options-preview {
+  .options-2col {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    gap: 12px;
   }
-  .opt-pill-box {
-    background: rgba(30, 41, 59, 0.78);
-    border: 1.5px solid #334155;
-    border-radius: 10px;
-    padding: 10px;
-    font-size: 0.82rem;
-    line-height: 1.45;
+  .opt-box {
+    background: rgba(30, 41, 59, 0.82);
+    border: 2px solid #334155;
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 0.86rem;
+    line-height: 1.5;
     cursor: pointer;
     transition: 0.15s;
   }
-  .opt-pill-box.active-L { border-color: #38bdf8; background: rgba(56, 189, 248, 0.18); }
-  .opt-pill-box.active-R { border-color: #fbbf24; background: rgba(251, 191, 36, 0.18); }
+  .opt-box.active-L { border-color: #38bdf8; background: rgba(56, 189, 248, 0.18); }
+  .opt-box.active-R { border-color: #fbbf24; background: rgba(251, 191, 36, 0.18); }
 
-  .bottom-action-area {
-    width: 100%;
-    max-width: 600px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .debate-prompt {
-    background: rgba(56, 189, 248, 0.1);
-    border: 1px dashed var(--blue);
-    border-radius: 8px;
-    padding: 8px 12px;
-    font-size: 0.79rem;
-    color: #bae6fd;
-    line-height: 1.45;
-  }
   .confirm-row {
+    width: 100%;
     display: grid;
     grid-template-columns: auto 1fr auto;
-    gap: 8px;
-    align-items: center;
+    gap: 10px;
   }
   .btn-quick {
-    padding: 11px 13px;
-    border-radius: 9px;
+    padding: 12px 14px;
+    border-radius: 10px;
     border: 1px solid #475569;
     background: #1e293b;
     color: #fff;
     font-weight: bold;
-    font-size: 0.82rem;
     cursor: pointer;
   }
-  .btn-confirm {
-    width: 100%;
-    padding: 12px;
-    border: none;
-    border-radius: 9px;
-    font-size: 0.95rem;
-    font-weight: bold;
-    cursor: pointer;
-    background: var(--green);
-    color: #000;
-  }
-  .btn-confirm:disabled { background: #334155; color: #94a3b8; cursor: not-allowed; }
 
-  /* 右側施政日誌 */
-  .side-log {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 13px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    max-height: 660px;
-    overflow-y: auto;
-  }
-  .log-entry {
-    background: #090e1a;
-    border-left: 3px solid var(--blue);
-    padding: 8px 10px;
-    border-radius: 6px;
-    font-size: 0.77rem;
-    line-height: 1.45;
-  }
-  .log-entry.uturn { border-left-color: var(--red); background: rgba(127, 29, 29, 0.24); }
-  .log-entry.loyal { border-left-color: var(--green); }
-  .log-entry.elec { border-left-color: var(--amber); background: rgba(120, 53, 15, 0.25); }
-
-  /* 彈窗通用 */
-  .modal-mask {
-    position: fixed;
-    inset: 0;
-    background: rgba(2, 6, 23, 0.92);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 100;
-    padding: 14px;
-  }
-  .modal-box {
-    background: var(--panel);
-    border: 2px solid var(--blue);
-    border-radius: 16px;
-    padding: 20px;
-    width: 100%;
-    max-width: 820px;
-    max-height: 92vh;
-    overflow-y: auto;
-  }
-  .manifesto-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-top: 6px;
-  }
-  .m-opt {
-    background: #151f33;
-    border: 2px solid #334155;
-    border-radius: 9px;
-    padding: 9px 11px;
-    cursor: pointer;
-    transition: 0.15s;
-  }
-  .m-opt.selected { border-color: var(--amber); background: #172554; }
-
-  /* 🗳️ 選舉年開票動畫視窗 */
-  .ballot-stage {
-    background: #090e1a;
-    border: 1px solid var(--amber);
-    border-radius: 12px;
-    padding: 16px;
-    margin: 12px 0;
-  }
+  /* 開票動畫條 */
   .vote-race-bar {
-    height: 28px;
+    height: 30px;
     background: #1e293b;
-    border-radius: 14px;
+    border-radius: 15px;
     overflow: hidden;
     display: flex;
     border: 2px solid #475569;
-    margin: 10px 0;
-    position: relative;
+    margin: 12px 0;
   }
   .vote-fill-ruling {
     background: linear-gradient(90deg, #0284c7, #38bdf8);
-    display: flex;
-    align-items: center;
-    padding-left: 12px;
-    font-weight: 900;
-    font-size: 0.86rem;
-    color: #000;
-    transition: width 0.25s ease-out;
+    display: flex; align-items: center; padding-left: 12px;
+    font-weight: 900; color: #000; transition: width 0.22s ease-out;
   }
   .vote-fill-opp {
     background: linear-gradient(90deg, #d97706, #fbbf24);
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    padding-right: 12px;
-    font-weight: 900;
-    font-size: 0.86rem;
-    color: #000;
-    transition: width 0.25s ease-out;
-  }
-  .ballot-ticker {
-    font-family: monospace;
-    font-size: 0.84rem;
-    color: #fde68a;
-    min-height: 24px;
-    text-align: center;
-    margin-top: 6px;
+    display: flex; align-items: center; justify-content: flex-end; padding-right: 12px;
+    font-weight: 900; color: #000; transition: width 0.22s ease-out;
   }
 
   .hidden { display: none !important; }
-  @media (max-width: 860px) {
-    .meters-wrap { grid-template-columns: repeat(2, 1fr); }
-    .parties-bar { grid-template-columns: 1fr; }
-    .stage { grid-template-columns: 1fr; }
-    .card-options-preview { grid-template-columns: 1fr; }
+  @media (max-width: 780px) {
+    .role-grid, .meters-wrap, .parties-status-grid, .manifesto-grid, .options-2col { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -465,404 +365,1077 @@
 
 <header>
   <div>
-    <h1>🇹🇼 台灣轉型抉擇：1987–2001 逐年執政與在野對決</h1>
+    <h1>🇹🇼 台灣轉型抉擇：1987–2001 朝野即時連線對決</h1>
   </div>
   <div class="header-right">
-    <span class="pill" id="yearBadge" style="color:var(--blue);border-color:var(--blue);">1987 年（第 1 / 15 年）</span>
-    <span class="pill" id="electionCountdownBadge" style="color:var(--amber);border-color:var(--amber);">🗳️ 距離大選：還有 4 年</span>
-    <button class="btn-sm" onclick="location.reload()">🔄 重新開局</button>
+    <span class="pill hidden" id="hdrRoomBadge" style="color:var(--blue);border-color:var(--blue);">房間密碼：----</span>
+    <span class="pill hidden" id="hdrRoleBadge" style="color:var(--amber);border-color:var(--amber);">身份：未連線</span>
+    <span class="pill hidden" id="hdrYearBadge" style="color:var(--green);border-color:var(--green);">1987 年</span>
+    <span class="pill timer-pill hidden" id="hdrTimerBadge">⏱ 01:00</span>
   </div>
 </header>
 
-<!-- 四大發展量表 -->
-<section class="meters-wrap">
-  <div class="meter-card" id="mCard_tech">
-    <div class="meter-top"><span>🔬 科技經濟</span><span id="mVal_tech">50</span></div>
-    <div class="meter-bar-bg"><div class="meter-bar-fill" id="mBar_tech" style="width:50%;background:#38bdf8;"></div></div>
-    <div class="meter-hint"><span>過低淘汰 / 過高過熱</span><span id="mDot_tech"></span></div>
-  </div>
-  <div class="meter-card" id="mCard_eco">
-    <div class="meter-top"><span>🌿 環境永續</span><span id="mVal_eco">50</span></div>
-    <div class="meter-bar-bg"><div class="meter-bar-fill" id="mBar_eco" style="width:50%;background:#34d399;"></div></div>
-    <div class="meter-hint"><span>過低公害 / 過高停滯</span><span id="mDot_eco"></span></div>
-  </div>
-  <div class="meter-card" id="mCard_pop">
-    <div class="meter-top"><span>🏛️ 社會民意基礎</span><span id="mVal_pop">50</span></div>
-    <div class="meter-bar-bg"><div class="meter-bar-fill" id="mBar_pop" style="width:50%;background:#fbbf24;"></div></div>
-    <div class="meter-hint"><span>過低下台 / 過高民粹</span><span id="mDot_pop"></span></div>
-  </div>
-  <div class="meter-card" id="mCard_eng">
-    <div class="meter-top"><span>⚡ 能源財政</span><span id="mVal_eng">50</span></div>
-    <div class="meter-bar-bg"><div class="meter-bar-fill" id="mBar_eng" style="width:50%;background:#c084fc;"></div></div>
-    <div class="meter-hint"><span>過低限電 / 過高壟斷</span><span id="mDot_eng"></span></div>
-  </div>
-</section>
+<div class="container">
 
-<!-- 執政黨 vs 在野黨 雙陣營狀態與選民支持度對比 -->
-<section class="parties-bar">
-  <div class="party-box ruling" id="boxRulingParty">
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <strong style="color:#38bdf8;" id="rulingNameLabel">🏛️ 執政黨（第一組）</strong>
-      <span id="rulingIntegrity" style="font-size:0.72rem;color:#34d399;">誠信 0／髮夾彎 0</span>
-    </div>
-    <div style="font-size:0.75rem;color:#cbd5e1;margin-top:3px;">承諾：<strong id="rulingManifestoLabel" style="color:var(--amber);">...</strong></div>
-  </div>
+  <!-- ==================== 畫面 1：選擇身份與輸入密碼加入房間 ==================== -->
+  <section class="box box-sm" id="screenConnect">
+    <h2 style="color:var(--amber);margin-bottom:6px;">🔌 選擇課堂連線角色</h2>
+    <p style="font-size:0.86rem;color:var(--muted);line-height:1.55;">
+      老師投影機請建立房間產生 <strong>4 碼房間密碼</strong>；兩組學生（執政黨組、在野黨組）在各自的 Chromebook 輸入密碼加入房間即可同步對決。
+    </p>
 
-  <div class="poll-center-box">
-    <div style="display:flex;justify-content:space-between;font-size:0.74rem;font-weight:bold;">
-      <span style="color:#38bdf8;" id="pollRulingText">執政支持 50%</span>
-      <span style="color:var(--muted);">📊 全島選民民意對決</span>
-      <span style="color:#fbbf24;" id="pollOppText">在野支持 50%</span>
-    </div>
-    <div class="dual-poll-track">
-      <div class="poll-ruling-fill" id="pollRulingBar" style="width:50%;"></div>
-      <div class="poll-opp-fill" id="pollOppBar" style="width:50%;"></div>
-    </div>
-    <div style="font-size:0.7rem;color:var(--muted);text-align:center;" id="electionRuleHint">
-      投票年若執政黨得票未達 50% 門檻，將敗選並由在野黨政黨輪替！
-    </div>
-  </div>
-
-  <div class="party-box opp" id="boxOppParty">
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <strong style="color:#fbbf24;" id="oppNameLabel">📣 在野黨（第二組）</strong>
-      <span id="oppIntegrity" style="font-size:0.72rem;color:#34d399;">誠信 0／髮夾彎 0</span>
-    </div>
-    <div style="font-size:0.75rem;color:#cbd5e1;margin-top:3px;">承諾：<strong id="oppManifestoLabel" style="color:var(--amber);">...</strong></div>
-  </div>
-</section>
-
-<main class="stage">
-  <!-- 中央 Tinder 觸控左右滑動決策區 -->
-  <section class="swipe-arena">
-    <div class="swipe-guide-bar">
-      <span style="color:#38bdf8;" id="guideLeftText">⬅️ 向左滑：選項 A</span>
-      <span style="color:var(--amber);font-size:0.84rem;" id="phaseTurnTitle">目前階段：執政黨提案中</span>
-      <span style="color:#fbbf24;" id="guideRightText">向右滑：選項 B ➡️</span>
+    <div class="role-grid">
+      <div class="role-card selected" id="roleCard_HOST" onclick="selectRole('HOST')">
+        <div style="font-size:1.7rem;margin-bottom:5px;">🖥️</div>
+        <strong>老師主控面板（多機連線）</strong>
+        <div style="font-size:0.75rem;color:var(--muted);margin-top:4px;">建立 4 碼房間密碼，投影四大發展量表與民意消長</div>
+      </div>
+      <div class="role-card" id="roleCard_SOLO" onclick="selectRole('SOLO')">
+        <div style="font-size:1.7rem;margin-bottom:5px;">🧑‍💻</div>
+        <strong>單機模式（免連線直接玩）</strong>
+        <div style="font-size:0.75rem;color:var(--muted);margin-top:4px;">一人測試或單機雙組輪流，同時顯示戰情儀表板與滑動卡</div>
+      </div>
+      <div class="role-card" id="roleCard_RULING" onclick="selectRole('RULING')">
+        <div style="font-size:1.7rem;margin-bottom:5px;">🏛️</div>
+        <strong>第一組（執政黨・連線加入）</strong>
+        <div style="font-size:0.75rem;color:var(--muted);margin-top:4px;">輸入房間密碼加入，率先選擇政策走向並提出法案</div>
+      </div>
+      <div class="role-card" id="roleCard_OPP" onclick="selectRole('OPP')">
+        <div style="font-size:1.7rem;margin-bottom:5px;">📣</div>
+        <strong>第二組（在野黨・連線加入）</strong>
+        <div style="font-size:0.75rem;color:var(--muted);margin-top:4px;">輸入房間密碼加入，接收執政政策後決定支持或反對</div>
+      </div>
     </div>
 
-    <div class="tinder-card-wrap">
-      <div class="tinder-card" id="swipeCard">
-        <div class="swipe-stamp stamp-left" id="stampL">⬅️ 選擇左向</div>
-        <div class="swipe-stamp stamp-right" id="stampR">選擇右向 ➡️</div>
+    <div id="hostSetupArea">
+      <button class="btn-main btn-amber" onclick="createHostRoom()">🚀 建立課堂房間並產生密碼</button>
+    </div>
 
-        <span class="ev-tag" id="evYearTag">1987 年</span>
-        <h2 class="ev-title" id="evTitle">載入中...</h2>
-        <div class="ev-desc" id="evDesc">...</div>
+    <div id="soloSetupArea" class="hidden" style="background:#090e1a;border:1px solid #334155;border-radius:10px;padding:12px;">
+      <label style="display:flex;align-items:center;gap:8px;font-size:0.86rem;color:#fde68a;cursor:pointer;margin-bottom:10px;">
+        <input type="checkbox" id="soloAiOppCheck" checked>
+        由電腦 AI 自動扮演第二組（若取消勾選，則為單機雙組輪流操作）
+      </label>
+      <button class="btn-main" onclick="startSoloLocalGame()">🎮 立即進入單機模式（1987–2001）</button>
+    </div>
 
-        <!-- 在野黨回應階段專用：顯示執政黨剛剛拍板的政策 -->
-        <div class="ruling-bill-banner hidden" id="rulingBillBanner"></div>
+    <div id="studentJoinArea" class="hidden">
+      <label style="font-size:0.85rem;color:var(--blue);font-weight:bold;">請輸入老師投影畫面上的 4 碼房間密碼：</label>
+      <input type="text" id="joinCodeInput" class="code-input" maxlength="4" placeholder="例如：AB12">
+      <button class="btn-main btn-blue" id="btnJoinRoom" onclick="joinHostRoom()">🔗 確認加入房間</button>
+    </div>
 
-        <div class="card-options-preview">
-          <div class="opt-pill-box" id="boxOptL" onclick="stageChoice('L')">
-            <div style="color:#38bdf8;font-weight:bold;margin-bottom:3px;" id="labelOptL">⬅️ 左滑：方案 A</div>
-            <div id="textChoiceL">...</div>
-            <div style="font-size:0.72rem;color:#94a3b8;margin-top:5px;" id="impChoiceL">波動向度：...</div>
-          </div>
-          <div class="opt-pill-box" id="boxOptR" onclick="stageChoice('R')">
-            <div style="color:#fbbf24;font-weight:bold;margin-bottom:3px;" id="labelOptR">➡️ 右滑：方案 B</div>
-            <div id="textChoiceR">...</div>
-            <div style="font-size:0.72rem;color:#94a3b8;margin-top:5px;" id="impChoiceR">波動向度：...</div>
+    <div id="connectStatusMsg" style="margin-top:10px;font-size:0.84rem;color:var(--amber);text-align:center;"></div>
+  </section>
+
+  <!-- ==================== 畫面 2：加入房間後的「政策走向宣誓」階段 ==================== -->
+  <section class="box box-sm hidden" id="screenManifesto">
+    <h2 id="manTitle" style="color:var(--amber);margin-bottom:6px;">📜 選擇你們的開局政策走向</h2>
+    <p id="manDesc" style="font-size:0.85rem;color:var(--muted);line-height:1.55;">
+      請與同組同學在 1 分鐘內討論並選定你們的核心執政／問政路線，確認送出後將鎖定本局理念。
+    </p>
+    <div class="manifesto-grid" id="manifestoOptionsGrid"></div>
+    <button class="btn-main" id="btnConfirmManifesto" disabled onclick="submitManifestoChoice()">
+      請先點選一項政策走向
+    </button>
+    <div id="manifestoWaitMsg" class="hidden" style="text-align:center;padding:16px;color:var(--blue);font-weight:bold;">
+      ⏳ 等待另一組完成政策走向選擇中...
+    </div>
+  </section>
+
+  <!-- ==================== 畫面 3A：老師專屬主控顯示面板（顯示四大發展量表、民意消長、開票與下一輪確認） ==================== -->
+  <section class="box hidden" id="screenTeacher">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+      <div>
+        <h2 style="color:var(--blue);font-size:1.15rem;" id="tYearTitle">1987 年（第 1 / 15 年）— 課堂戰情總覽</h2>
+        <div style="font-size:0.82rem;color:var(--amber);margin-top:2px;" id="tPhaseBanner">等待各組連線加入房間...</div>
+      </div>
+      <div style="background:#090e1a;border:1px solid var(--blue);padding:6px 14px;border-radius:10px;text-align:center;">
+        <div style="font-size:0.7rem;color:var(--muted);">房間加入密碼</div>
+        <div id="tRoomCodeBig" style="font-size:1.35rem;font-weight:900;color:var(--amber);letter-spacing:3px;">----</div>
+      </div>
+    </div>
+
+    <!-- 老師專屬：四大發展量表 -->
+    <div class="meters-wrap">
+      <div class="meter-card">
+        <div class="meter-top"><span>🔬 科技經濟</span><span id="tVal_tech">50 / 100</span></div>
+        <div class="meter-bar-bg"><div class="meter-bar-fill" id="tBar_tech" style="width:50%;background:#38bdf8;"></div></div>
+      </div>
+      <div class="meter-card">
+        <div class="meter-top"><span>🌿 環境永續</span><span id="tVal_eco">50 / 100</span></div>
+        <div class="meter-bar-bg"><div class="meter-bar-fill" id="tBar_eco" style="width:50%;background:#34d399;"></div></div>
+      </div>
+      <div class="meter-card">
+        <div class="meter-top"><span>🏛️ 社會民意基礎</span><span id="tVal_pop">50 / 100</span></div>
+        <div class="meter-bar-bg"><div class="meter-bar-fill" id="tBar_pop" style="width:50%;background:#fbbf24;"></div></div>
+      </div>
+      <div class="meter-card">
+        <div class="meter-top"><span>⚡ 能源財政</span><span id="tVal_eng">50 / 100</span></div>
+        <div class="meter-bar-bg"><div class="meter-bar-fill" id="tBar_eng" style="width:50%;background:#c084fc;"></div></div>
+      </div>
+    </div>
+
+    <!-- 老師專屬：朝野雙方狀態與全島民意消長條 -->
+    <div class="parties-status-grid">
+      <div class="party-card" style="border-color:#38bdf8;">
+        <div style="display:flex;justify-content:space-between;">
+          <strong style="color:#38bdf8;" id="tRulingLabel">🏛️ 執政黨（第一組）</strong>
+          <span id="tRulingConn" style="font-size:0.74rem;color:#94a3b8;">未連線</span>
+        </div>
+        <div style="margin-top:4px;font-size:0.8rem;">路線：<strong id="tRulingMan" style="color:var(--amber);">尚未選定</strong></div>
+        <div style="margin-top:2px;font-size:0.76rem;color:#94a3b8;" id="tRulingStats">堅守理念 0 次 ／ 髮夾彎 0 次</div>
+      </div>
+
+      <div class="party-card" style="border-color:#475569;display:flex;flex-direction:column;justify-content:center;">
+        <div style="display:flex;justify-content:space-between;font-weight:bold;font-size:0.82rem;">
+          <span style="color:#38bdf8;" id="tPollRulingText">執政 52%</span>
+          <span style="color:var(--muted);">📊 雙方民意消長</span>
+          <span style="color:#fbbf24;" id="tPollOppText">在野 48%</span>
+        </div>
+        <div class="dual-poll-track">
+          <div class="poll-ruling-fill" id="tPollRulingBar" style="width:52%;"></div>
+          <div class="poll-opp-fill" id="tPollOppBar" style="width:48%;"></div>
+        </div>
+        <div style="font-size:0.72rem;color:var(--muted);text-align:center;">投票年（1990、1994、1998）執政未達 50% 即政黨輪替</div>
+      </div>
+
+      <div class="party-card" style="border-color:#fbbf24;">
+        <div style="display:flex;justify-content:space-between;">
+          <strong style="color:#fbbf24;" id="tOppLabel">📣 在野黨（第二組）</strong>
+          <span id="tOppConn" style="font-size:0.74rem;color:#94a3b8;">未連線</span>
+        </div>
+        <div style="margin-top:4px;font-size:0.8rem;">路線：<strong id="tOppMan" style="color:var(--amber);">尚未選定</strong></div>
+        <div style="margin-top:2px;font-size:0.76rem;color:#94a3b8;" id="tOppStats">堅守理念 0 次 ／ 髮夾彎 0 次</div>
+      </div>
+    </div>
+
+    <!-- 當年度題目與回合結算區（老師投影顯示） -->
+    <div id="tEventPreviewBox" style="background:#090e1a;border:1px solid #334155;border-radius:12px;padding:14px;margin-bottom:12px;">
+      <div style="font-size:0.78rem;color:var(--blue);font-weight:bold;" id="tEvYearTag">等待雙方加入並完成路線選擇</div>
+      <h3 style="font-size:1.1rem;margin:4px 0 6px 0;" id="tEvTitle">請學生輸入上方 4 碼房間密碼加入</h3>
+      <p style="font-size:0.88rem;color:#cbd5e1;line-height:1.6;" id="tEvDesc">兩組皆加入並選定政策走向後，系統將自動發送 1987 年歷史事件至執政黨 Chromebook。</p>
+    </div>
+
+    <!-- 該輪結束後的民意消長報告 ＋ 開票動畫 ＋ 老師「確認進入下一輪」按鈕 -->
+    <div id="tRoundResultBox" class="hidden" style="background:#111827;border:2px solid var(--amber);border-radius:12px;padding:16px;margin-bottom:12px;">
+      <h3 style="color:var(--amber);margin-bottom:8px;" id="tResHeader">📊 本年度朝野攻防與民意消長結果</h3>
+      <div id="tResContent" style="font-size:0.9rem;line-height:1.65;"></div>
+      <div id="tElectionAnimArea" class="hidden" style="margin-top:12px;padding-top:12px;border-top:1px dashed #475569;">
+        <div style="font-weight:bold;color:var(--amber);margin-bottom:4px;" id="tBallotStatus">🗳️ 正在進行全國大選即時開票...</div>
+        <div class="vote-race-bar">
+          <div class="vote-fill-ruling" id="tAnimRulingFill" style="width:50%;">50%</div>
+          <div class="vote-fill-opp" id="tAnimOppFill" style="width:50%;">50%</div>
+        </div>
+        <div id="tElectionVerdictText" style="font-size:0.92rem;font-weight:bold;margin-top:6px;"></div>
+      </div>
+      <button class="btn-main btn-amber" id="btnTeacherNextRound" style="margin-top:12px;" onclick="teacherConfirmNextRound()">
+        ✅ 老師確認並進入下一輪 ➡️
+      </button>
+    </div>
+
+    <!-- 歷史紀錄簡表 -->
+    <div style="background:#090e1a;border:1px solid #334155;border-radius:10px;padding:10px;max-height:180px;overflow-y:auto;">
+      <strong style="font-size:0.8rem;color:var(--muted);">📜 歷年決策紀錄</strong>
+      <div id="tLogsList" style="font-size:0.78rem;color:#cbd5e1;margin-top:6px;display:flex;flex-direction:column;gap:5px;"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 畫面 3B：學生端極簡觸控滑動畫面（不顯示量表、不顯示紀錄、不提示髮夾彎） ==================== -->
+  <section class="student-arena hidden" id="screenStudent">
+    <!-- 等待狀態提示卡 -->
+    <div class="box hidden" id="studentWaitBox" style="text-align:center;padding:32px 20px;">
+      <div style="font-size:2.2rem;margin-bottom:10px;">⏳</div>
+      <h2 style="color:var(--blue);margin-bottom:8px;" id="sWaitTitle">等待對方陣營決策中...</h2>
+      <p style="font-size:0.9rem;color:var(--muted);line-height:1.6;" id="sWaitDesc">
+        請留意老師投影機畫面或等待對方完成本輪選擇。
+      </p>
+    </div>
+
+    <!-- 輪到本組決策時的 Tinder 左右滑動卡片 -->
+    <div id="studentActiveSwipeArea" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;">
+      <div style="width:100%;background:rgba(30,41,59,0.85);border:1px solid #475569;border-radius:10px;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;font-size:0.84rem;">
+        <span>你們的承諾：<strong id="sMyManifestoLabel" style="color:var(--amber);">...</strong></span>
+        <span style="color:var(--blue);font-weight:bold;" id="sTurnRoleLabel">輪到你們決策！</span>
+      </div>
+
+      <div class="swipe-guide">
+        <span style="color:#38bdf8;" id="sGuideL">⬅️ 向左滑：方案 A</span>
+        <span style="color:var(--muted);font-weight:normal;font-size:0.78rem;">👆 手指按住卡片左右拖曳</span>
+        <span style="color:#fbbf24;" id="sGuideR">向右滑：方案 B ➡️</span>
+      </div>
+
+      <div class="tinder-card-wrap">
+        <div class="tinder-card" id="swipeCard">
+          <div class="swipe-stamp stamp-left" id="stampL">⬅️ 選擇左向</div>
+          <div class="swipe-stamp stamp-right" id="stampR">選擇右向 ➡️</div>
+
+          <span class="ev-tag" id="sEvYearTag">1987 年</span>
+          <h2 class="ev-title" id="sEvTitle">載入中...</h2>
+          <div class="ev-desc" id="sEvDesc">...</div>
+
+          <!-- 在野黨階段顯示執政黨剛剛提出的政策 -->
+          <div class="ruling-bill-banner hidden" id="sRulingBillBanner"></div>
+
+          <div class="options-2col">
+            <div class="opt-box" id="sOptBoxL" onclick="stageStudentChoice('L')">
+              <div style="color:#38bdf8;font-weight:bold;margin-bottom:4px;" id="sOptTitleL">⬅️ 左滑：方案 A</div>
+              <div id="sOptTextL">...</div>
+            </div>
+            <div class="opt-box" id="sOptBoxR" onclick="stageStudentChoice('R')">
+              <div style="color:#fbbf24;font-weight:bold;margin-bottom:4px;" id="sOptTitleR">➡️ 右滑：方案 B</div>
+              <div id="sOptTextR">...</div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <div class="bottom-action-area">
-      <div class="debate-prompt" id="debateBox">
-        💬 <strong>Chromebook 觸控操作：</strong>請當前決策組用手指按住卡片往左或往右滑動預選，與組員討論 30 秒再按下「確認拍板」！
-      </div>
       <div class="confirm-row">
-        <button class="btn-quick" onclick="stageChoice('L')" id="btnQuickL">⬅️ 預選左向</button>
-        <button class="btn-confirm" id="btnConfirmDecision" disabled onclick="confirmStagedChoice()">
+        <button class="btn-quick" onclick="stageStudentChoice('L')" id="sBtnQuickL">⬅️ 預選 A</button>
+        <button class="btn-main" id="btnStudentConfirm" disabled onclick="submitStudentDecision()">
           請先左右滑動卡片選擇方案
         </button>
-        <button class="btn-quick" onclick="stageChoice('R')" id="btnQuickR">預選右向 ➡️</button>
+        <button class="btn-quick" onclick="stageStudentChoice('R')" id="sBtnQuickR">預選 B ➡️</button>
       </div>
     </div>
   </section>
 
-  <!-- 右側日誌 -->
-  <aside class="side-log">
-    <strong style="font-size:0.84rem;color:var(--blue);">📜 1987–2001 逐年執政與在野攻防日誌</strong>
-    <div id="historyLogList" style="display:flex;flex-direction:column;gap:7px;">
-      <div style="font-size:0.78rem;color:var(--muted);">每年由【執政黨】先針對當年度歷史事件提出政策，再由【在野黨】決定支持或反對並接受民意檢驗！</div>
-    </div>
-  </aside>
-</main>
-
-<!-- ==================== 開局設定：分組與各自選擇政策走向 ==================== -->
-<div class="modal-mask" id="setupModal">
-  <div class="modal-box">
-    <h2 style="color:var(--amber);margin-bottom:6px;">🇹🇼 1987–2001 台灣轉型抉擇：朝野對決開局設定</h2>
-    <p style="font-size:0.84rem;color:var(--muted);line-height:1.55;margin-bottom:10px;">
-      全班分成<strong>兩大陣營（執政黨 vs. 在野黨）</strong>，共同經歷 <strong>1987 至 2001 年共 15 個完整年份（每年都有專屬歷史事件）</strong>：<br>
-      1. <strong>兩階段攻防</strong>：每年由<strong>執政黨</strong>先選擇政策方向 ➔ <strong>在野黨</strong>收到執政黨政策後，決定<strong>「支持（朝野合作）」</strong>或<strong>「反對（提出在野替代路線）」</strong>。<br>
-      2. <strong>理念一致性檢驗</strong>：系統會同時判定雙方是否符合各自開局承諾（背離承諾將觸發<strong>髮夾彎扣民意</strong>）以及是否順應社會主流民意。<br>
-      3. <strong>四年大選開票動畫</strong>：每滿 4 年（<strong>1990、1994、1998 年</strong>）進入全國大選開票動畫！若執政黨得票未達預期目標（<code>50%</code>），將直接敗選並觸發<strong>政黨輪替（在野黨上台執政）</strong>！
-    </p>
-
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
-      <div style="background:#090e1a;padding:10px;border-radius:10px;border:1.5px solid #38bdf8;">
-        <div style="font-size:0.86rem;font-weight:bold;color:#38bdf8;margin-bottom:4px;">🏛️ 第一組（開局執政黨）— 選擇政策走向：</div>
-        <div class="manifesto-grid" id="setupRulingGrid"></div>
-      </div>
-      <div style="background:#090e1a;padding:10px;border-radius:10px;border:1.5px solid #fbbf24;">
-        <div style="font-size:0.86rem;font-weight:bold;color:#fbbf24;margin-bottom:4px;">📣 第二組（開局在野黨）— 選擇政策走向：</div>
-        <div class="manifesto-grid" id="setupOppGrid"></div>
-      </div>
-    </div>
-
-    <div style="display:flex;align-items:center;justify-content:space-between;background:#111827;padding:8px 12px;border-radius:8px;border:1px solid #334155;margin-bottom:10px;font-size:0.82rem;">
-      <span>模式選項（若只有單組體驗，可勾選由電腦自動扮演在野黨回應）：</span>
-      <label style="cursor:pointer;font-weight:bold;color:var(--amber);">
-        <input type="checkbox" id="aiOppCheckbox"> 由電腦 AI 扮演第二組（單組體驗模式）
-      </label>
-    </div>
-
-    <button onclick="startGame()" style="width:100%;padding:12px;background:var(--green);color:#000;font-weight:bold;font-size:1rem;border:none;border-radius:9px;cursor:pointer;">
-      🚀 宣誓就職，從 1987 年開始逐年執政！
-    </button>
-  </div>
-</div>
-
-<!-- ==================== 年度結算 / 選舉年開票動畫 / 終局診斷彈窗 ==================== -->
-<div class="modal-mask hidden" id="resultModal">
-  <div class="modal-box" style="max-width:680px;">
-    <h2 id="resTitle" style="color:var(--amber);margin-bottom:10px;">📊 年度朝野攻防結算</h2>
-    <div id="resBody" style="font-size:0.9rem;line-height:1.65;margin-bottom:14px;"></div>
-    <button id="resNextBtn" onclick="handleModalNext()" style="width:100%;padding:11px;background:var(--blue);color:#000;font-weight:bold;font-size:0.95rem;border:none;border-radius:8px;cursor:pointer;">
-      繼續下一年 ➡️
-    </button>
-  </div>
 </div>
 
 <script>
-// ==================== 1. 四大開局政策走向（競選承諾） ====================
+// ==================== 1. 四大政策走向（不提示髮夾彎） ====================
 const MANIFESTOS = {
-  green: {
-    id: 'green',
-    name: '🌿 綠色永續家園',
-    desc: '優先守護環境與世代正義，反對高污染開發。',
-    rule: '偏好環保／永續路線；若核准高污染開發將觸發髮夾彎！',
-    init: { tech: 46, eco: 60, pop: 52, eng: 46 }
-  },
-  econ: {
-    id: 'econ',
-    name: '🏭 經濟奇蹟優先',
-    desc: '全力衝刺工業產值、供電穩定與出口成長。',
-    rule: '偏好產業／供電路線；若主張停工限電將觸發髮夾彎！',
-    init: { tech: 60, eco: 44, pop: 50, eng: 58 }
-  },
-  digital: {
-    id: 'digital',
-    name: '💻 數位智慧島嶼',
-    desc: '以科技創新、資訊公開與智慧建設引領轉型。',
-    rule: '偏好科技研發／公開治理；若走保守管制將觸發髮夾彎！',
-    init: { tech: 58, eco: 50, pop: 50, eng: 48 }
-  },
-  justice: {
-    id: 'justice',
-    name: '⚖️ 制度與社會正義',
-    desc: '重視環評法規、食安把關、偏鄉公平與公民權利。',
-    rule: '偏好法規審查／公平保障；若忽略審查將觸發髮夾彎！',
-    init: { tech: 46, eco: 54, pop: 58, eng: 46 }
-  }
+  green:   { id: 'green',   name: '🌿 綠色永續家園', desc: '優先守護環境與世代正義，反對高污染開發。', init: { tech: 46, eco: 60, pop: 52, eng: 46 } },
+  econ:    { id: 'econ',    name: '🏭 經濟奇蹟優先', desc: '全力衝刺工業產值、供電穩定與出口成長。', init: { tech: 60, eco: 44, pop: 50, eng: 58 } },
+  digital: { id: 'digital', name: '💻 數位智慧島嶼', desc: '以科技創新、資訊公開與智慧建設引領轉型。', init: { tech: 58, eco: 50, pop: 50, eng: 48 } },
+  justice: { id: 'justice', name: '⚖️ 制度與社會正義', desc: '重視環評法規、食安把關、偏鄉公平與公民權利。', init: { tech: 46, eco: 54, pop: 58, eng: 46 } }
 };
 
-// ==================== 2. 1987–2001 共 15 年逐年歷史事件題庫（每年一題，絕不跳年！） ====================
-// popularSide: 'L' | 'R' | 'BOTH' 代表該年度社會多數民意的期待方向（影響是否順應民意）
+// ==================== 2. 1987–2001 共 15 年逐年歷史事件題庫 ====================
 const YEARLY_EVENTS = [
   {
     year: 1987, isElection: false,
     title: '1987 年（民國 76 年）：解除戒嚴與開放新政元年',
     desc: '長達 38 年的戒嚴正式解除，民間社運、環保團體與新興科技產業同時湧現。面對長期累積的工業發展與環境欠債，新政府的第一步該怎麼走？',
     popularSide: 'L',
-    L: { text: '確立《環境保護基本方針》，先補齊公害防治與資訊公開制度', stance: ['green', 'justice', 'digital'], fx: { tech: -4, eco: 10, pop: 8, eng: -5 }, note: '順應解嚴後社會對制度改革的期待，建立公信力。' },
-    R: { text: '延續「經濟成長第一」政策，全面鬆綁投資限制衝刺外銷', stance: ['econ'], fx: { tech: 12, eco: -10, pop: -4, eng: 10 }, note: '外資與工廠快速擴張，但環保團體對「只拼經濟」感到失望。' }
+    L: { text: '確立《環境保護基本方針》，先補齊公害防治與資訊公開制度', stance: ['green', 'justice', 'digital'], fx: { tech: -4, eco: 10, pop: 8, eng: -5 } },
+    R: { text: '延續「經濟成長第一」政策，全面鬆綁投資限制衝刺外銷', stance: ['econ'], fx: { tech: 12, eco: -10, pop: -4, eng: 10 } }
   },
   {
     year: 1988, isElection: false,
     title: '1988 年（民國 77 年）：石化工業區擴建與圍廠抗議',
     desc: '南部石化工業區準備擴建新輕油裂解廠，帶動龐大出口產值；但當地居民與漁民因長期廢水與空污圍廠抗議，要求立刻停工。',
     popularSide: 'L',
-    L: { text: '勒令暫停擴建，要求先通過嚴格環境影響評估與排放標準', stance: ['green', 'justice'], fx: { tech: -6, eco: 12, pop: 7, eng: -6 }, note: '環評制度確立、污染受控，獲得多數民眾肯定。' },
-    R: { text: '動用警力排除圍廠抗議，發放地方回饋金確保如期投產', stance: ['econ'], fx: { tech: 12, eco: -13, pop: -9, eng: 10 }, note: '工業產值大增，但強硬排除抗議引發全島輿論反感。' }
+    L: { text: '勒令暫停擴建，要求先通過嚴格環境影響評估與排放標準', stance: ['green', 'justice'], fx: { tech: -6, eco: 12, pop: 7, eng: -6 } },
+    R: { text: '動用警力排除圍廠抗議，發放地方回饋金確保如期投產', stance: ['econ'], fx: { tech: 12, eco: -13, pop: -9, eng: 10 } }
   },
   {
     year: 1989, isElection: false,
     title: '1989 年（民國 78 年）：夏季限電危機與能源路線抉擇',
     desc: '半導體與製造業用電量創新高，台電備轉容量跌破警戒線，科學園區面臨跳電危機，必須立刻拍板能源對策。',
     popularSide: 'BOTH',
-    L: { text: '實施工業尖峰限電與節能補助，將預算轉投太陽能與風電研發', stance: ['green', 'digital'], fx: { tech: -4, eco: 12, pop: 4, eng: -8 }, note: '再生能源起步，環保選民支持，但企業界抱怨限電不便。' },
-    R: { text: '重啟大型火力與核能機組全速發電，優先確保工廠與民生不斷電', stance: ['econ'], fx: { tech: 9, eco: -12, pop: 2, eng: 15 }, note: '供電瞬間充裕、免於跳電之苦，但碳排與核廢爭議升溫。' }
+    L: { text: '實施工業尖峰限電與節能補助，將預算轉投太陽能與風電研發', stance: ['green', 'digital'], fx: { tech: -4, eco: 12, pop: 4, eng: -8 } },
+    R: { text: '重啟大型火力與核能機組全速發電，優先確保工廠與民生不斷電', stance: ['econ'], fx: { tech: 9, eco: -12, pop: 2, eng: 15 } }
   },
   {
     year: 1990, isElection: true,
     title: '1990 年（民國 79 年）：【大選年】報禁解除後資訊爆炸與言論管制',
-    desc: '今年年底將舉行首次重大全國大選！此時報禁解除後出現未經查證的科技恐慌謠言（稱變電所與基地台會致癌），引發各地拆站抗爭。',
+    desc: '今年年底將舉行重大全國大選！此時報禁解除後出現未經查證的科技恐慌謠言（稱變電所與基地台會致癌），引發各地拆站抗爭。',
     popularSide: 'L',
-    L: { text: '推動全民科學與媒體識讀教育，成立公開透明闢謠平台', stance: ['digital', 'justice'], fx: { tech: 7, eco: 4, pop: 10, eng: -5 }, note: '選民高度肯定透明溝通與公民教育，執政聲望大增！' },
-    R: { text: '授權情治與新聞單位直接下架爭議報導並重罰刊登媒體', stance: ['econ'], fx: { tech: 5, eco: 0, pop: -14, eng: 4 }, note: '選前採取言論管制引發「威權復辟」批評，選民大幅流失！' }
+    L: { text: '推動全民科學與媒體識讀教育，成立公開透明闢謠平台', stance: ['digital', 'justice'], fx: { tech: 7, eco: 4, pop: 10, eng: -5 } },
+    R: { text: '授權情治與新聞單位直接下架爭議報導並重罰刊登媒體', stance: ['econ'], fx: { tech: 5, eco: 0, pop: -14, eng: 4 } }
   },
   {
     year: 1991, isElection: false,
     title: '1991 年（民國 80 年）：六年國建與高速交通網路啟動',
     desc: '政府規劃龐大的六年國家建設，包含高速鐵路、高速公路與科學園區聯外道路，但大規模開挖山坡地引發水土保持與徵收爭議。',
     popularSide: 'L',
-    L: { text: '採取生態工法與土地正義補償，分期審慎推動智慧交通建設', stance: ['green', 'justice', 'digital'], fx: { tech: 6, eco: 6, pop: 8, eng: -9 }, note: '兼顧土地正義與生態保護，但龐大預算使財政與能源吃緊。' },
-    R: { text: '全線同步動工、加速土地徵收，以最高效率打造全島交通網', stance: ['econ'], fx: { tech: 13, eco: -10, pop: -7, eng: 8 }, note: '基礎建設神速推進，但抗爭與生態破壞讓民意受損。' }
+    L: { text: '採取生態工法與土地正義補償，分期審慎推動智慧交通建設', stance: ['green', 'justice', 'digital'], fx: { tech: 6, eco: 6, pop: 8, eng: -9 } },
+    R: { text: '全線同步動工、加速土地徵收，以最高效率打造全島交通網', stance: ['econ'], fx: { tech: 13, eco: -10, pop: -7, eng: 8 } }
   },
   {
     year: 1992, isElection: false,
     title: '1992 年（民國 81 年）：智慧財產權國際談判與軟體專利法',
     desc: '國際貿易談判代表要求台灣嚴格取締盜版軟體與仿冒晶片設計，否則祭出關稅制裁；但本土中小企業抱怨授權金過高。',
     popularSide: 'L',
-    L: { text: '全面立法保護智慧財產權，並設立本土自主研發補助基金', stance: ['digital', 'justice'], fx: { tech: 12, eco: 2, pop: 5, eng: -8 }, note: '贏得國際科技大廠信任、研發躍升，避免貿易制裁。' },
-    R: { text: '採取寬鬆查緝態度，讓本土工廠以最低成本快速複製國外技術', stance: ['econ'], fx: { tech: 5, eco: -3, pop: -8, eng: 10 }, note: '短期獲利豐厚，但國際形象受損並引發關稅報復恐慌。' }
+    L: { text: '全面立法保護智慧財產權，並設立本土自主研發補助基金', stance: ['digital', 'justice'], fx: { tech: 12, eco: 2, pop: 5, eng: -8 } },
+    R: { text: '採取寬鬆查緝態度，讓本土工廠以最低成本快速複製國外技術', stance: ['econ'], fx: { tech: 5, eco: -3, pop: -8, eng: 10 } }
   },
   {
     year: 1993, isElection: false,
     title: '1993 年（民國 82 年）：高山高冷蔬菜濫墾與水土保持危機',
     desc: '中央山脈集水區出現大量違法開墾的高冷蔬菜園與民宿，每逢颱風便爆發嚴重土石流威脅下游水庫與居民。',
     popularSide: 'L',
-    L: { text: '運用衛星遙測與 GPS 攝影機嚴格取締，強制拆除並造林復育', stance: ['green', 'digital'], fx: { tech: 4, eco: 14, pop: 8, eng: -6 }, note: '山林與水庫集水區恢復生機，科技執法獲得社會高度肯定。' },
-    R: { text: '輔導現有業者就地合法並課徵觀光稅，維持山區農業收益', stance: ['econ'], fx: { tech: 5, eco: -12, pop: -7, eng: 9 }, note: '短期稅收增加，但水土保持惡化埋下土石流災害隱憂。' }
+    L: { text: '運用衛星遙測與 GPS 攝影機嚴格取締，強制拆除並造林復育', stance: ['green', 'digital'], fx: { tech: 4, eco: 14, pop: 8, eng: -6 } },
+    R: { text: '輔導現有業者就地合法並課徵觀光稅，維持山區農業收益', stance: ['econ'], fx: { tech: 5, eco: -12, pop: -7, eng: 9 } }
   },
   {
     year: 1994, isElection: true,
     title: '1994 年（民國 83 年）：【大選年】基改作物上市與食安標示公投',
     desc: '今年年底迎來第二次全國大選！本土生技團隊研發出高產量基改農作物，但尚未完成長期安全追蹤，選民高度關注食安把關。',
     popularSide: 'L',
-    L: { text: '堅持完成完整三期安全審查，並立法強制所有產品明確標示', stance: ['justice', 'green'], fx: { tech: 4, eco: 8, pop: 11, eng: -6 }, note: '守護食安贏得家長與中間選民強烈支持，選情看漲！' },
-    R: { text: '搶攻國際農業外銷市場，大選前立即核准全面商業量產上市', stance: ['econ', 'digital'], fx: { tech: 12, eco: -6, pop: -12, eng: 9 }, note: '缺乏標示引發食安恐慌，成為大選前夕最大的失分破口！' }
+    L: { text: '堅持完成完整三期安全審查，並立法強制所有產品明確標示', stance: ['justice', 'green'], fx: { tech: 4, eco: 8, pop: 11, eng: -6 } },
+    R: { text: '搶攻國際農業外銷市場，大選前立即核准全面商業量產上市', stance: ['econ', 'digital'], fx: { tech: 12, eco: -6, pop: -12, eng: 9 } }
   },
   {
     year: 1995, isElection: false,
     title: '1995 年（民國 84 年）：全民健保開辦與醫療雲端數據爭議',
     desc: '全民健康保險正式上路，民眾就醫獲得保障，但龐大醫療支出與「是否開放全國醫療資料庫給藥廠研發」引發財政與隱私爭論。',
     popularSide: 'L',
-    L: { text: '擴大健保給付並嚴格規範個資隱私，優先保障弱勢與偏鄉醫療', stance: ['justice', 'green'], fx: { tech: 2, eco: 4, pop: 12, eng: -10 }, note: '健保成為台灣最受歡迎的社會安全網，但財政壓力沉重。' },
-    R: { text: '提高就醫自負額，並開放生技藥廠申請去識別化醫療數據研發', stance: ['digital', 'econ'], fx: { tech: 12, eco: 0, pop: -8, eng: 9 }, note: '生技研發與財政體質強化，但基層民眾抱怨看病負擔變重。' }
+    L: { text: '擴大健保給付並嚴格規範個資隱私，優先保障弱勢與偏鄉醫療', stance: ['justice', 'green'], fx: { tech: 2, eco: 4, pop: 12, eng: -10 } },
+    R: { text: '提高就醫自負額，並開放生技藥廠申請去識別化醫療數據研發', stance: ['digital', 'econ'], fx: { tech: 12, eco: 0, pop: -8, eng: 9 } }
   },
   {
     year: 1996, isElection: false,
     title: '1996 年（民國 85 年）：網際網路浪潮與城鄉數位落差',
     desc: '網際網路正式走入台灣校園與家庭，國家預算有限，究竟要優先普及偏鄉校園網路，還是集中資源打造都會 AI 算力園區？',
     popularSide: 'L',
-    L: { text: '推動「偏鄉數位關懷與班班有網路」，縮小城鄉教育與資訊落差', stance: ['justice', 'digital'], fx: { tech: 6, eco: 4, pop: 10, eng: -7 }, note: '偏鄉家長與教育界一致讚好，全島人才基礎更加均衡。' },
-    R: { text: '集中資源打造科學園區超高速光纖與大型機房，全力衝刺出口', stance: ['econ', 'digital'], fx: { tech: 14, eco: -7, pop: -5, eng: 6 }, note: '科技業產值爆發成長，但城鄉落差擴大且機房耗電驚人。' }
+    L: { text: '推動「偏鄉數位關懷與班班有網路」，縮小城鄉教育與資訊落差', stance: ['justice', 'digital'], fx: { tech: 6, eco: 4, pop: 10, eng: -7 } },
+    R: { text: '集中資源打造科學園區超高速光纖與大型機房，全力衝刺出口', stance: ['econ', 'digital'], fx: { tech: 14, eco: -7, pop: -5, eng: 6 } }
   },
   {
     year: 1997, isElection: false,
     title: '1997 年（民國 86 年）：工業有毒廢棄物非法棄置溪流事件',
     desc: '不肖清運業者將含重金屬與有毒溶劑的事業廢棄物偷倒在河川上游，導致下游農田休耕、魚群暴斃，全國輿論一片譁然。',
     popularSide: 'L',
-    L: { text: '重罰黑心廠商並建置有毒廢棄物 GPS 全程追蹤系統，公開資訊', stance: ['green', 'justice', 'digital'], fx: { tech: 4, eco: 14, pop: 11, eng: -7 }, note: '科技執法展現決心，環境永續與政府公信力雙雙大幅回升！' },
-    R: { text: '低調要求廠商私下清理，避免擴大懲處影響外資來台設廠信心', stance: ['econ'], fx: { tech: 7, eco: -14, pop: -15, eng: 7 }, note: '消息走漏後引發全國媒體猛烈抨擊，民眾痛批官商護航！' }
+    L: { text: '重罰黑心廠商並建置有毒廢棄物 GPS 全程追蹤系統，公開資訊', stance: ['green', 'justice', 'digital'], fx: { tech: 4, eco: 14, pop: 11, eng: -7 } },
+    R: { text: '低調要求廠商私下清理，避免擴大懲處影響外資來台設廠信心', stance: ['econ'], fx: { tech: 7, eco: -14, pop: -15, eng: 7 } }
   },
   {
     year: 1998, isElection: true,
     title: '1998 年（民國 87 年）：【大選年】亞洲金融風暴與產業轉型抉擇',
     desc: '今年年底將舉行第三次全國大選！亞洲金融風暴席捲鄰國，台灣面臨傳統產業外移壓力，政府該如何帶領台灣突圍？',
     popularSide: 'BOTH',
-    L: { text: '投資綠色科技、再生能源與高階研發，輔導傳統產業低碳轉型', stance: ['green', 'digital'], fx: { tech: 8, eco: 10, pop: 7, eng: -8 }, note: '前瞻綠色轉型贏得知識選民青睞，但短期財政投入較高。' },
-    R: { text: '大舉減稅、補貼重工業與金融機構，全力保住經濟成長率與就業', stance: ['econ'], fx: { tech: 11, eco: -8, pop: 6, eng: 10 }, note: '成功穩住就業率與股市信心，但高耗能產業排碳再度攀升。' }
+    L: { text: '投資綠色科技、再生能源與高階研發，輔導傳統產業低碳轉型', stance: ['green', 'digital'], fx: { tech: 8, eco: 10, pop: 7, eng: -8 } },
+    R: { text: '大舉減稅、補貼重工業與金融機構，全力保住經濟成長率與就業', stance: ['econ'], fx: { tech: 11, eco: -8, pop: 6, eng: 10 } }
   },
   {
     year: 1999, isElection: false,
     title: '1999 年（民國 88 年）：921 強震重創輸電幹線與電網韌性',
     desc: '大地震震垮中北部超高壓電塔，全台面臨分區輪流限電，科學園區每天損失數十億元，災後電網與家園該如何重建？',
     popularSide: 'L',
-    L: { text: '發展分散式再生能源與社區智慧微電網，強化全島防災韌性', stance: ['green', 'digital'], fx: { tech: 6, eco: 12, pop: 10, eng: -6 }, note: '前瞻微電網與綠能轉型深獲肯定，島嶼長期能源安全大幅提升。' },
-    R: { text: '以最短時間搶修傳統超高壓電塔與大型電廠，優先恢復工業供電', stance: ['econ'], fx: { tech: 11, eco: -7, pop: -4, eng: 12 }, note: '科學園區以最快速度復工，但民生限電較久且未解決集中電網風險。' }
+    L: { text: '發展分散式再生能源與社區智慧微電網，強化全島防災韌性', stance: ['green', 'digital'], fx: { tech: 6, eco: 12, pop: 10, eng: -6 } },
+    R: { text: '以最短時間搶修傳統超高壓電塔與大型電廠，優先恢復工業供電', stance: ['econ'], fx: { tech: 11, eco: -7, pop: -4, eng: 12 } }
   },
   {
     year: 2000, isElection: false,
     title: '2000 年（民國 89 年）：千禧年網路泡沫與晶圓代工擴廠用水危機',
     desc: '全球網路泡沫破裂，唯獨台灣晶圓代工逆勢崛起；但新世代晶圓廠需要巨量用水與穩定電力，與農業灌溉用水爆發激烈衝突。',
     popularSide: 'L',
-    L: { text: '立法強制科技園區建置 85% 工業廢水回收系統與再生水廠', stance: ['green', 'justice', 'digital'], fx: { tech: 8, eco: 12, pop: 8, eng: -7 }, note: '水資源循環技術成為台灣新優勢，化解農工搶水衝突。' },
-    R: { text: '緊急調撥農業灌溉用水支援科學園區擴廠，補貼農民休耕', stance: ['econ'], fx: { tech: 14, eco: -10, pop: -8, eng: 8 }, note: '晶圓產能全球第一，但長期休耕引發農村與糧食安全憂慮。' }
+    L: { text: '立法強制科技園區建置 85% 工業廢水回收系統與再生水廠', stance: ['green', 'justice', 'digital'], fx: { tech: 8, eco: 12, pop: 8, eng: -7 } },
+    R: { text: '緊急調撥農業灌溉用水支援科學園區擴廠，補貼農民休耕', stance: ['econ'], fx: { tech: 14, eco: -10, pop: -8, eng: 8 } }
   },
   {
     year: 2001, isElection: false,
     title: '2001 年（民國 90 年）：加入 WTO 開放市場與永續台灣總檢驗',
     desc: '台灣正式加入世界貿易組織（WTO），迎向全面國際化！在 15 年轉型歷程的最後一年，你要為台灣定下什麼樣的國家定位？',
     popularSide: 'L',
-    L: { text: '簽署《綠色矽島永續發展憲章》，將碳排與生態指標納入施政考核', stance: ['green', 'justice'], fx: { tech: 6, eco: 14, pop: 10, eng: -6 }, note: '為 21 世紀台灣立下兼顧科技與環境的永續典範！' },
-    R: { text: '設立「全球科技自由貿易特區」，以最低稅負與最高效率吸引跨國大廠', stance: ['econ', 'digital'], fx: { tech: 15, eco: -9, pop: 4, eng: 11 }, note: '跨國科技巨頭紛紛進駐，台灣成為全球硬體製造核心！' }
+    L: { text: '簽署《綠色矽島永續發展憲章》，將碳排與生態指標納入施政考核', stance: ['green', 'justice'], fx: { tech: 6, eco: 14, pop: 10, eng: -6 } },
+    R: { text: '設立「全球科技自由貿易特區」，以最低稅負與最高效率吸引跨國大廠', stance: ['econ', 'digital'], fx: { tech: 15, eco: -9, pop: 4, eng: 11 } }
   }
 ];
 
-// ==================== 3. 遊戲核心狀態（雙組：執政黨 vs 在野黨） ====================
-let G = {
+// ==================== 3. PeerJS 簡易房間密碼連線與全局狀態 ====================
+const PEER_PREFIX = 'tw-policy-1987-';
+let myRole = 'HOST'; // 'HOST' | 'RULING' | 'OPP'
+let peer = null;
+let conns = { RULING: null, OPP: null }; // Host 端保存兩個學生連線
+let hostConn = null;                     // Student 端保存與 Host 的連線
+
+// Host 主控遊戲狀態（唯一權威狀態）
+let H = {
+  roomCode: '',
+  connected: { RULING: false, OPP: false },
+  stage: 'LOBBY', // 'LOBBY' | 'MANIFESTO_RULING' | 'MANIFESTO_OPP' | 'TURN_RULING' | 'TURN_OPP' | 'ROUND_RESULT' | 'ENDED'
   yearIdx: 0,
-  phase: 'RULING', // 'RULING' (執政黨提案) | 'OPP' (在野黨決定支持或反對)
-  aiOpp: false,
+  rulingRole: 'RULING', // 哪一組目前執政 ('RULING' 代表第一組, 'OPP' 代表第二組；政黨輪替時會互換)
+  manifestos: { RULING: null, OPP: null },
+  stats: {
+    RULING: { name: '第一組', loyal: 0, uturn: 0 },
+    OPP:    { name: '第二組', loyal: 0, uturn: 0 }
+  },
   meters: { tech: 50, eco: 50, pop: 50, eng: 50 },
-  rulingPoll: 52, // 執政黨選民支持率（在野黨 = 100 - rulingPoll）
-  teams: [
-    { id: 0, baseName: '第一組', manifestoKey: 'green', loyal: 0, uturn: 0 },
-    { id: 1, baseName: '第二組', manifestoKey: 'econ', loyal: 0, uturn: 0 }
-  ],
-  rulingTeamIdx: 0, // 0 代表第一組執政，1 代表第二組執政（大選敗選會政黨輪替！）
-  stagedSide: null,
+  rulingPoll: 52,
   currentRulingChoice: null, // 'L' | 'R'
-  logs: [],
-  pendingNextAction: null
+  roundSummaryHTML: '',
+  isElectionRound: false,
+  logs: []
 };
 
-let setupPicks = ['green', 'econ'];
+// 學生端本地狀態
+let S = {
+  role: 'RULING',
+  myManifesto: null,
+  selectedManifestoTemp: null,
+  stagedSide: null,
+  currentEv: null,
+  rulingBillText: '',
+  isMyTurn: false
+};
 
-function renderSetup() {
-  ['setupRulingGrid', 'setupOppGrid'].forEach((gridId, tIdx) => {
-    const el = document.getElementById(gridId);
-    el.innerHTML = Object.values(MANIFESTOS).map(m => `
-      <div class="m-opt ${setupPicks[tIdx] === m.id ? 'selected' : ''}" onclick="pickSetupManifesto(${tIdx}, '${m.id}')">
-        <div style="font-weight:bold;font-size:0.86rem;color:#fff;">${m.name}</div>
-        <div style="font-size:0.72rem;color:#94a3b8;margin-top:2px;">${m.desc}</div>
-      </div>
-    `).join('');
+// 1 分鐘倒數計時器
+let turnTimerObj = null;
+let turnSecondsLeft = 60;
+
+function startOneMinuteTimer(onTimeoutCallback) {
+  clearInterval(turnTimerObj);
+  turnSecondsLeft = 60;
+  const badge = document.getElementById('hdrTimerBadge');
+  badge.classList.remove('hidden', 'urgent');
+  badge.textContent = '⏱ 01:00';
+
+  turnTimerObj = setInterval(() => {
+    turnSecondsLeft--;
+    const m = String(Math.floor(Math.max(0, turnSecondsLeft) / 60)).padStart(2, '0');
+    const sec = String(Math.max(0, turnSecondsLeft) % 60).padStart(2, '0');
+    badge.textContent = `⏱ ${m}:${sec}`;
+    if (turnSecondsLeft <= 15) badge.classList.add('urgent');
+    if (turnSecondsLeft <= 0) {
+      clearInterval(turnTimerObj);
+      if (onTimeoutCallback) onTimeoutCallback();
+    }
+  }, 1000);
+}
+
+function stopOneMinuteTimer() {
+  clearInterval(turnTimerObj);
+  document.getElementById('hdrTimerBadge').classList.add('hidden');
+}
+
+// ==================== 4. 連線與角色選擇 ====================
+let isSoloLocal = false;
+let soloAiOpp = true;
+
+function selectRole(role) {
+  myRole = role;
+  ['HOST', 'SOLO', 'RULING', 'OPP'].forEach(r => {
+    const el = document.getElementById(`roleCard_${r}`);
+    if (el) el.classList.toggle('selected', r === role);
+  });
+  document.getElementById('hostSetupArea').classList.toggle('hidden', role !== 'HOST');
+  document.getElementById('soloSetupArea').classList.toggle('hidden', role !== 'SOLO');
+  document.getElementById('studentJoinArea').classList.toggle('hidden', !(role === 'RULING' || role === 'OPP'));
+  document.getElementById('connectStatusMsg').textContent = '';
+}
+
+function startSoloLocalGame() {
+  isSoloLocal = true;
+  soloAiOpp = document.getElementById('soloAiOppCheck').checked;
+  H.roomCode = 'SOLO';
+  H.connected = { RULING: true, OPP: true };
+  H.stats.OPP.name = soloAiOpp ? '第二組（電腦AI）' : '第二組';
+  H.stage = 'MANIFESTO_RULING';
+
+  document.getElementById('screenConnect').classList.add('hidden');
+  document.getElementById('hdrRoleBadge').classList.remove('hidden');
+  document.getElementById('hdrRoleBadge').textContent = soloAiOpp ? '模式：單機人機對決' : '模式：單機雙組輪流';
+  document.getElementById('tRoomCodeBig').textContent = '單機';
+
+  // 單機模式同時顯示老師戰情面板（上方）與操作卡片區（下方）
+  document.getElementById('screenTeacher').classList.remove('hidden');
+  document.getElementById('screenTeacher').style.marginBottom = '14px';
+  syncSoloLocalView();
+}
+
+function syncSoloLocalView() {
+  if (!isSoloLocal) return;
+  renderTeacherDashboard();
+  const ev = YEARLY_EVENTS[H.yearIdx];
+  const activeRole = (
+    H.stage === 'MANIFESTO_RULING' ? 'RULING' :
+    H.stage === 'MANIFESTO_OPP' ? 'OPP' :
+    H.stage === 'TURN_RULING' ? H.rulingRole :
+    (H.rulingRole === 'RULING' ? 'OPP' : 'RULING')
+  );
+  S.role = activeRole;
+
+  if (H.stage === 'ROUND_RESULT' || H.stage === 'ENDED') {
+    document.getElementById('screenManifesto').classList.add('hidden');
+    document.getElementById('screenStudent').classList.add('hidden');
+    return;
+  }
+
+  handleStudentReceiveData({
+    type: 'SYNC_STATE',
+    stage: H.stage,
+    year: ev.year,
+    isElection: ev.isElection,
+    rulingRole: H.rulingRole,
+    myManifesto: H.manifestos[activeRole],
+    forbiddenManifesto: (H.stage === 'MANIFESTO_OPP') ? H.manifestos.RULING : null,
+    ev: { year: ev.year, title: ev.title, desc: ev.desc, LText: ev.L.text, RText: ev.R.text },
+    rulingBillText: (H.currentRulingChoice && ev[H.currentRulingChoice]) ? ev[H.currentRulingChoice].text : '',
+    isMyTurn: true,
+    isRulingGroup: (activeRole === H.rulingRole)
   });
 }
 
-function pickSetupManifesto(tIdx, mId) {
-  setupPicks[tIdx] = mId;
-  renderSetup();
+function generateRoomCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let out = '';
+  for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+  return out;
 }
 
-function startGame() {
-  G.aiOpp = document.getElementById('aiOppCheckbox').checked;
-  G.teams[0].manifestoKey = setupPicks[0];
-  G.teams[1].manifestoKey = setupPicks[1];
-  G.teams[1].baseName = G.aiOpp ? '第二組（電腦在野黨）' : '第二組';
+// 老師建立房間
+function createHostRoom() {
+  const code = generateRoomCode();
+  H.roomCode = code;
+  document.getElementById('connectStatusMsg').textContent = '⏳ 正在建立課堂連線節點...';
 
-  const m0 = MANIFESTOS[setupPicks[0]].init;
-  const m1 = MANIFESTOS[setupPicks[1]].init;
-  G.meters = {
-    tech: Math.round((m0.tech + m1.tech) / 2),
-    eco: Math.round((m0.eco + m1.eco) / 2),
-    pop: Math.round((m0.pop + m1.pop) / 2),
-    eng: Math.round((m0.eng + m1.eng) / 2)
-  };
-  G.rulingPoll = 52;
-  G.rulingTeamIdx = 0;
-  G.yearIdx = 0;
-  G.phase = 'RULING';
-  G.stagedSide = null;
-  document.getElementById('setupModal').classList.add('hidden');
-  renderAll();
+  peer = new Peer(PEER_PREFIX + code);
+  peer.on('open', () => {
+    document.getElementById('screenConnect').classList.add('hidden');
+    document.getElementById('screenTeacher').classList.remove('hidden');
+    document.getElementById('hdrRoomBadge').classList.remove('hidden');
+    document.getElementById('hdrRoomBadge').textContent = `房間密碼：${code}`;
+    document.getElementById('hdrRoleBadge').classList.remove('hidden');
+    document.getElementById('hdrRoleBadge').textContent = '身份：老師主控面板';
+    document.getElementById('tRoomCodeBig').textContent = code;
+    renderTeacherDashboard();
+  });
+
+  peer.on('connection', (conn) => {
+    conn.on('data', (msg) => handleHostReceiveData(conn, msg));
+    conn.on('close', () => {
+      if (conns.RULING === conn) { H.connected.RULING = false; conns.RULING = null; }
+      if (conns.OPP === conn) { H.connected.OPP = false; conns.OPP = null; }
+      renderTeacherDashboard();
+    });
+  });
+
+  peer.on('error', (err) => {
+    document.getElementById('connectStatusMsg').textContent = `⚠️ 連線發生錯誤（${err.type}），請重新整理再試。`;
+  });
 }
 
-// ==================== 4. Tinder 觸控與滑鼠左右拖曳手勢引擎 ====================
+// 學生輸入密碼加入房間
+function joinHostRoom() {
+  const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
+  if (code.length !== 4) {
+    document.getElementById('connectStatusMsg').textContent = '⚠️ 請輸入完整的 4 碼房間密碼！';
+    return;
+  }
+  S.role = myRole;
+  document.getElementById('btnJoinRoom').disabled = true;
+  document.getElementById('connectStatusMsg').textContent = `⏳ 正在連線至房間 ${code}...`;
+
+  peer = new Peer();
+  peer.on('open', () => {
+    hostConn = peer.connect(PEER_PREFIX + code, { reliable: true });
+    hostConn.on('open', () => {
+      hostConn.send({ type: 'HELLO', role: myRole });
+      document.getElementById('hdrRoomBadge').classList.remove('hidden');
+      document.getElementById('hdrRoomBadge').textContent = `房間密碼：${code}`;
+      document.getElementById('hdrRoleBadge').classList.remove('hidden');
+      document.getElementById('hdrRoleBadge').textContent = myRole === 'RULING' ? '身份：第一組（開局執政）' : '身份：第二組（開局在野）';
+    });
+    hostConn.on('data', (msg) => handleStudentReceiveData(msg));
+    hostConn.on('close', () => {
+      alert('⚠️ 與老師主控台的連線已中斷，請重新整理頁面重新加入。');
+    });
+  });
+
+  peer.on('error', () => {
+    document.getElementById('btnJoinRoom').disabled = false;
+    document.getElementById('connectStatusMsg').textContent = '❌ 找不到此房間密碼，請確認老師投影畫面上的 4 碼代號！';
+  });
+}
+
+// ==================== 5. Host 端訊息處理與流程控制 ====================
+function broadcastStateToStudents() {
+  ['RULING', 'OPP'].forEach(role => {
+    const conn = conns[role];
+    if (!conn || !conn.open) return;
+    const ev = YEARLY_EVENTS[H.yearIdx];
+    const oppRole = H.rulingRole === 'RULING' ? 'OPP' : 'RULING';
+    const isRulingGroup = (role === H.rulingRole);
+
+    let payload = {
+      type: 'SYNC_STATE',
+      stage: H.stage,
+      year: ev.year,
+      isElection: ev.isElection,
+      rulingRole: H.rulingRole,
+      myManifesto: H.manifestos[role],
+      // 若正在讓在野黨選政策走向，隱藏執政黨已選走的那一項（不讓在野黨知道自己不能選該項！）
+      forbiddenManifesto: (H.stage === 'MANIFESTO_OPP' && role === 'OPP') ? H.manifestos.RULING : null,
+      ev: {
+        year: ev.year,
+        title: ev.title,
+        desc: ev.desc,
+        LText: ev.L.text,
+        RText: ev.R.text
+      },
+      rulingBillText: (H.currentRulingChoice && ev[H.currentRulingChoice]) ? ev[H.currentRulingChoice].text : '',
+      isMyTurn: (
+        (H.stage === 'MANIFESTO_RULING' && role === 'RULING') ||
+        (H.stage === 'MANIFESTO_OPP' && role === 'OPP') ||
+        (H.stage === 'TURN_RULING' && isRulingGroup) ||
+        (H.stage === 'TURN_OPP' && !isRulingGroup)
+      ),
+      isRulingGroup
+    };
+    conn.send(payload);
+  });
+}
+
+function handleHostReceiveData(conn, msg) {
+  if (msg.type === 'HELLO') {
+    const r = msg.role;
+    conns[r] = conn;
+    H.connected[r] = true;
+    // 若兩組都已連線加入房間，進入「先讓執政黨選政策走向」階段
+    if (H.connected.RULING && H.connected.OPP && H.stage === 'LOBBY') {
+      H.stage = 'MANIFESTO_RULING';
+    }
+    renderTeacherDashboard();
+    broadcastStateToStudents();
+  }
+
+  if (msg.type === 'PICK_MANIFESTO') {
+    if (msg.role === 'RULING' && H.stage === 'MANIFESTO_RULING') {
+      H.manifestos.RULING = msg.manifestoId;
+      H.stage = 'MANIFESTO_OPP'; // 執政黨確認後，再給在野黨選（並自動隱藏執政黨選走的項目）
+      renderTeacherDashboard();
+      broadcastStateToStudents();
+    } else if (msg.role === 'OPP' && H.stage === 'MANIFESTO_OPP') {
+      // 安全防護：萬一收到相同選項則自動選另一項
+      let pick = msg.manifestoId;
+      if (pick === H.manifestos.RULING) {
+        pick = Object.keys(MANIFESTOS).find(k => k !== H.manifestos.RULING);
+      }
+      H.manifestos.OPP = pick;
+
+      // 初始化四大發展量表平均值
+      const m0 = MANIFESTOS[H.manifestos.RULING].init;
+      const m1 = MANIFESTOS[H.manifestos.OPP].init;
+      H.meters = {
+        tech: Math.round((m0.tech + m1.tech) / 2),
+        eco:  Math.round((m0.eco + m1.eco) / 2),
+        pop:  Math.round((m0.pop + m1.pop) / 2),
+        eng:  Math.round((m0.eng + m1.eng) / 2)
+      };
+
+      H.stage = 'TURN_RULING';
+      renderTeacherDashboard();
+      broadcastStateToStudents();
+    }
+  }
+
+  if (msg.type === 'SUBMIT_DECISION') {
+    if (H.stage === 'TURN_RULING' && msg.role === H.rulingRole) {
+      H.currentRulingChoice = msg.side; // 'L' | 'R'
+      H.stage = 'TURN_OPP';
+      renderTeacherDashboard();
+      broadcastStateToStudents();
+    } else if (H.stage === 'TURN_OPP' && msg.role !== H.rulingRole) {
+      resolveYearRoundOnHost(msg.side); // 'L' = 支持執政黨, 'R' = 反對並提替代案
+    }
+  }
+}
+
+// Host 端執行年度結算、判定民意消長與大選開票動畫
+function resolveYearRoundOnHost(oppChoice) {
+  const ev = YEARLY_EVENTS[H.yearIdx];
+  const rRole = H.rulingRole;
+  const oRole = rRole === 'RULING' ? 'OPP' : 'RULING';
+  const rStat = H.stats[rRole];
+  const oStat = H.stats[oRole];
+  const rManKey = H.manifestos[rRole];
+  const oManKey = H.manifestos[oRole];
+
+  const rSide = H.currentRulingChoice; // 'L' | 'R'
+  const oEffectiveSide = (oppChoice === 'L') ? rSide : (rSide === 'L' ? 'R' : 'L');
+
+  const rPolicy = ev[rSide];
+  const oPolicy = ev[oEffectiveSide];
+
+  // 判定雙方是否符合各自開局政策走向，以及是否順應當年度社會民意
+  const rLoyal = rPolicy.stance.includes(rManKey);
+  const oLoyal = oPolicy.stance.includes(oManKey);
+  if (rLoyal) rStat.loyal++; else rStat.uturn++;
+  if (oLoyal) oStat.loyal++; else oStat.uturn++;
+
+  const rPopular = (ev.popularSide === 'BOTH' || ev.popularSide === rSide);
+  const oPopular = (ev.popularSide === 'BOTH' || ev.popularSide === oEffectiveSide);
+
+  // 更新四大發展量表
+  const delta = { ...rPolicy.fx };
+  if (oppChoice === 'L') delta.pop = (delta.pop || 0) + 3;
+  if (!rLoyal) delta.pop = (delta.pop || 0) - 6;
+  ['tech', 'eco', 'pop', 'eng'].forEach(k => {
+    H.meters[k] = Math.min(100, Math.max(0, H.meters[k] + (delta[k] || 0)));
+  });
+
+  // 計算雙方民意消長
+  let pollShift = 0;
+  pollShift += rLoyal ? 3 : -7;
+  pollShift += rPopular ? 4 : -4;
+  if (oppChoice === 'R') {
+    if (oLoyal && oPopular && !rPopular) pollShift -= 6;
+    if (!oLoyal) pollShift += 4;
+  } else {
+    if (!rPopular) pollShift -= 2;
+  }
+
+  const prevRulingPoll = H.rulingPoll;
+  H.rulingPoll = Math.min(82, Math.max(18, H.rulingPoll + pollShift));
+  const oppPoll = 100 - H.rulingPoll;
+
+  const deltaStr = [
+    `🔬科技 ${delta.tech >= 0 ? '+' : ''}${delta.tech || 0}`,
+    `🌿永續 ${delta.eco >= 0 ? '+' : ''}${delta.eco || 0}`,
+    `🏛️社會基礎 ${delta.pop >= 0 ? '+' : ''}${delta.pop || 0}`,
+    `⚡能源 ${delta.eng >= 0 ? '+' : ''}${delta.eng || 0}`
+  ].join(' ｜ ');
+
+  H.roundSummaryHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+      <div style="background:#090e1a;padding:10px;border-radius:8px;border-left:4px solid #38bdf8;">
+        <strong style="color:#38bdf8;">🏛️ 執政黨（${rStat.name}）提案結果</strong>
+        <div style="font-size:0.82rem;margin-top:4px;">政策：${rPolicy.text}</div>
+        <div style="font-size:0.8rem;margin-top:6px;">
+          • 政策方向：${rLoyal ? '<span style="color:#34d399;">✅ 符合開局路線</span>' : '<span style="color:#f87171;">⚠️ 背離原有路線（民意受損）</span>'}<br>
+          • 社會民意：${rPopular ? '<span style="color:#34d399;">👍 順應主流民意</span>' : '<span style="color:#fbbf24;">👎 背離多數民意</span>'}
+        </div>
+      </div>
+      <div style="background:#090e1a;padding:10px;border-radius:8px;border-left:4px solid #fbbf24;">
+        <strong style="color:#fbbf24;">📣 在野黨（${oStat.name}）回應結果</strong>
+        <div style="font-size:0.82rem;margin-top:4px;">立場：<strong>${oppChoice === 'L' ? '支持執政黨方案' : '反對並主張替代方案'}</strong></div>
+        <div style="font-size:0.8rem;margin-top:6px;">
+          • 政策方向：${oLoyal ? '<span style="color:#34d399;">✅ 符合開局路線</span>' : '<span style="color:#f87171;">⚠️ 背離原有路線（公信受損）</span>'}<br>
+          • 社會民意：${oPopular ? '<span style="color:#34d399;">👍 站對主流民意</span>' : '<span style="color:#fbbf24;">👎 與民意脫節</span>'}
+        </div>
+      </div>
+    </div>
+    <div style="background:#1e293b;padding:10px 12px;border-radius:8px;font-size:0.88rem;">
+      <div><strong>📊 四大發展量表變動：</strong><span style="color:var(--amber);">${deltaStr}</span></div>
+      <div style="margin-top:5px;"><strong>🗳️ 本輪民意消長：</strong>執政黨（${rStat.name}） <strong>${prevRulingPoll}% ➔ ${H.rulingPoll}%</strong>（${pollShift >= 0 ? `+${pollShift}%` : `${pollShift}%`}） ｜ 在野黨（${oStat.name}） <strong>${oppPoll}%</strong></div>
+    </div>
+  `;
+
+  H.logs.push(`${ev.year}年：執政(${rStat.name})${rLoyal?'守路線':'背離路線'} vs 在野(${oStat.name})${oppChoice==='L'?'支持':'反對'} ➔ 民意 ${H.rulingPoll}% : ${oppPoll}%`);
+  H.stage = 'ROUND_RESULT';
+  H.isElectionRound = ev.isElection;
+
+  renderTeacherDashboard();
+  broadcastStateToStudents();
+
+  if (ev.isElection) {
+    runHostElectionAnimation(ev.year, H.rulingPoll, oppPoll);
+  }
+}
+
+// 老師主控面板上的選舉年開票動畫
+let hostBallotTimer = null;
+function runHostElectionAnimation(year, targetRulingPct, targetOppPct) {
+  const animArea = document.getElementById('tElectionAnimArea');
+  const btnNext = document.getElementById('btnTeacherNextRound');
+  const verdictEl = document.getElementById('tElectionVerdictText');
+  animArea.classList.remove('hidden');
+  verdictEl.innerHTML = '';
+  btnNext.disabled = true;
+  btnNext.textContent = '⏳ 正在開票中，請稍候...';
+
+  let step = 0;
+  clearInterval(hostBallotTimer);
+  hostBallotTimer = setInterval(() => {
+    step++;
+    let curR = 50;
+    if (step < 16) {
+      const progress = step / 16;
+      const swing = Math.sin(step * 1.4) * (1 - progress) * 15;
+      curR = Math.min(85, Math.max(15, Math.round(50 + (targetRulingPct - 50) * progress + swing)));
+      document.getElementById('tBallotStatus').textContent = `🗳️ ${year} 年全國大選即時開票中（開票進度 ${Math.round(progress * 100)}%）...`;
+    } else {
+      curR = targetRulingPct;
+      clearInterval(hostBallotTimer);
+      document.getElementById('tBallotStatus').textContent = `✅ ${year} 年全國大選開票完成！`;
+
+      const rStat = H.stats[H.rulingRole];
+      const oRole = H.rulingRole === 'RULING' ? 'OPP' : 'RULING';
+      const oStat = H.stats[oRole];
+
+      if (curR >= 50) {
+        verdictEl.style.color = '#34d399';
+        verdictEl.innerHTML = `🎉 執政黨（${rStat.name}）獲得 ${curR}% 選票，成功連任！`;
+      } else {
+        // 不如預期（< 50%），敗選並政黨輪替
+        H.rulingRole = oRole;
+        H.rulingPoll = Math.max(52, 100 - curR);
+        verdictEl.style.color = '#fbbf24';
+        verdictEl.innerHTML = `🔄 原執政黨（${rStat.name}）僅獲 ${curR}%（未達 50% 預期目標），執政失敗！由在野黨（${oStat.name}）勝選並完成政黨輪替！`;
+      }
+      btnNext.disabled = false;
+      btnNext.textContent = '✅ 老師確認開票結果並進入下一輪 ➡️';
+    }
+    const curO = 100 - curR;
+    document.getElementById('tAnimRulingFill').style.width = `${curR}%`;
+    document.getElementById('tAnimRulingFill').textContent = `${curR}%`;
+    document.getElementById('tAnimOppFill').style.width = `${curO}%`;
+    document.getElementById('tAnimOppFill').textContent = `${curO}%`;
+  }, 180);
+}
+
+// 老師按下「確認進入下一輪」
+function teacherConfirmNextRound() {
+  document.getElementById('tElectionAnimArea').classList.add('hidden');
+  if (H.yearIdx + 1 >= YEARLY_EVENTS.length) {
+    H.stage = 'ENDED';
+    renderTeacherDashboard();
+    broadcastStateToStudents();
+    return;
+  }
+  H.yearIdx++;
+  H.currentRulingChoice = null;
+  H.stage = 'TURN_RULING';
+  if (isSoloLocal && soloAiOpp && H.rulingRole === 'OPP') {
+    const ev = YEARLY_EVENTS[H.yearIdx];
+    const aiMan = H.manifestos.OPP;
+    const aiSide = ev.L.stance.includes(aiMan) ? 'L' : 'R';
+    handleHostReceiveData(null, { type: 'SUBMIT_DECISION', role: 'OPP', side: aiSide });
+    syncSoloLocalView();
+    return;
+  }
+  renderTeacherDashboard();
+  broadcastStateToStudents();
+  syncSoloLocalView();
+}
+
+// ==================== 6. 老師面板渲染 ====================
+function renderTeacherDashboard() {
+  const ev = YEARLY_EVENTS[H.yearIdx];
+  const rRole = H.rulingRole;
+  const oRole = rRole === 'RULING' ? 'OPP' : 'RULING';
+  const rStat = H.stats[rRole];
+  const oStat = H.stats[oRole];
+
+  document.getElementById('hdrYearBadge').classList.remove('hidden');
+  document.getElementById('hdrYearBadge').textContent = `${ev.year} 年（${H.yearIdx + 1}/15）`;
+  document.getElementById('tYearTitle').textContent = `${ev.year} 年（第 ${H.yearIdx + 1} / 15 年）— 課堂戰情總覽`;
+
+  // 四大發展量表
+  ['tech', 'eco', 'pop', 'eng'].forEach(k => {
+    const val = H.meters[k];
+    document.getElementById(`tVal_${k}`).textContent = `${val} / 100`;
+    document.getElementById(`tBar_${k}`).style.width = `${val}%`;
+  });
+
+  // 雙方狀態與民意條
+  document.getElementById('tRulingLabel').textContent = `🏛️ 執政黨（${rStat.name}）`;
+  document.getElementById('tRulingConn').textContent = H.connected[rRole] ? '🟢 已連線' : '🔴 等待加入';
+  document.getElementById('tRulingConn').style.color = H.connected[rRole] ? '#34d399' : '#f87171';
+  document.getElementById('tRulingMan').textContent = H.manifestos[rRole] ? MANIFESTOS[H.manifestos[rRole]].name : '尚未選定';
+  document.getElementById('tRulingStats').textContent = `符合路線 ${rStat.loyal} 次 ／ 背離路線 ${rStat.uturn} 次`;
+
+  document.getElementById('tOppLabel').textContent = `📣 在野黨（${oStat.name}）`;
+  document.getElementById('tOppConn').textContent = H.connected[oRole] ? '🟢 已連線' : '🔴 等待加入';
+  document.getElementById('tOppConn').style.color = H.connected[oRole] ? '#34d399' : '#f87171';
+  document.getElementById('tOppMan').textContent = H.manifestos[oRole] ? MANIFESTOS[H.manifestos[oRole]].name : '尚未選定';
+  document.getElementById('tOppStats').textContent = `符合路線 ${oStat.loyal} 次 ／ 背離路線 ${oStat.uturn} 次`;
+
+  const oppPoll = 100 - H.rulingPoll;
+  document.getElementById('tPollRulingText').textContent = `執政（${rStat.name}）${H.rulingPoll}%`;
+  document.getElementById('tPollOppText').textContent = `在野（${oStat.name}）${oppPoll}%`;
+  document.getElementById('tPollRulingBar').style.width = `${H.rulingPoll}%`;
+  document.getElementById('tPollOppBar').style.width = `${oppPoll}%`;
+
+  const phaseBanner = document.getElementById('tPhaseBanner');
+  const evBox = document.getElementById('tEventPreviewBox');
+  const resBox = document.getElementById('tRoundResultBox');
+  resBox.classList.add('hidden');
+  evBox.classList.remove('hidden');
+
+  if (H.stage === 'LOBBY') {
+    phaseBanner.textContent = '⏳ 等待第一組與第二組輸入房間密碼加入...';
+    stopOneMinuteTimer();
+  } else if (H.stage === 'MANIFESTO_RULING') {
+    phaseBanner.textContent = '📜 階段 1：請第一組（執政黨）在 1 分鐘內選擇開局政策走向...';
+    document.getElementById('tEvTitle').textContent = '第一組正在選擇政策走向';
+    document.getElementById('tEvDesc').textContent = '第一組確認政策走向後，系統將自動開放第二組選擇（並隱藏相同選項）。';
+    startOneMinuteTimer(null);
+  } else if (H.stage === 'MANIFESTO_OPP') {
+    phaseBanner.textContent = '📜 階段 2：第一組已鎖定！請第二組（在野黨）在 1 分鐘內選擇政策走向...';
+    document.getElementById('tEvTitle').textContent = '第二組正在選擇政策走向';
+    document.getElementById('tEvDesc').textContent = '第二組確認後，將正式進入 1987 年決策回合！';
+    startOneMinuteTimer(null);
+  } else if (H.stage === 'TURN_RULING') {
+    phaseBanner.textContent = `🏛️ 執政黨（${rStat.name}）決策中（限時 1 分鐘）...`;
+    document.getElementById('tEvYearTag').textContent = `${ev.year} 年・${ev.isElection ? '🗳️ 全國大選年' : '年度事件'}`;
+    document.getElementById('tEvTitle').textContent = ev.title;
+    document.getElementById('tEvDesc').textContent = ev.desc;
+    startOneMinuteTimer(null);
+  } else if (H.stage === 'TURN_OPP') {
+    const rPickedText = ev[H.currentRulingChoice].text;
+    phaseBanner.textContent = `📣 執政黨已提案！輪到在野黨（${oStat.name}）決定支持或反對（限時 1 分鐘）...`;
+    document.getElementById('tEvYearTag').textContent = `${ev.year} 年・在野黨回應階段`;
+    document.getElementById('tEvTitle').textContent = ev.title;
+    document.getElementById('tEvDesc').innerHTML = `🏛️ <strong>執政黨（${rStat.name}）已提出政策：</strong>「${rPickedText}」<br><span style="color:var(--amber);">等待在野黨決定支持或反對...</span>`;
+    startOneMinuteTimer(null);
+  } else if (H.stage === 'ROUND_RESULT') {
+    stopOneMinuteTimer();
+    phaseBanner.textContent = `✅ ${ev.year} 年度決策完成！請老師檢視民意消長並確認進入下一輪`;
+    evBox.classList.add('hidden');
+    resBox.classList.remove('hidden');
+    document.getElementById('tResHeader').textContent = `📊 ${ev.year} 年度朝野攻防與民意消長結果`;
+    document.getElementById('tResContent').innerHTML = H.roundSummaryHTML;
+  } else if (H.stage === 'ENDED') {
+    stopOneMinuteTimer();
+    phaseBanner.textContent = '🏆 1987–2001 完整 15 年轉型歷程圓滿結束！';
+    evBox.classList.add('hidden');
+    resBox.classList.remove('hidden');
+    document.getElementById('tResHeader').textContent = '🏆 2001 年最終執政與在野總結';
+    document.getElementById('tResContent').innerHTML = `
+      <p>歷經 15 年逐年抉擇與三次全國大選，最終執政黨為 <strong>${rStat.name}</strong>（民意 ${H.rulingPoll}%），在野黨為 <strong>${oStat.name}</strong>（民意 ${oppPoll}%）。</p>
+      <p style="margin-top:8px;color:#bae6fd;">請引導兩組回顧：在發展量表（科技 ${H.meters.tech}、永續 ${H.meters.eco}、社會 ${H.meters.pop}、能源 ${H.meters.eng}）的變化下，各自的路線堅持與妥協帶來了什麼結果？</p>
+    `;
+    const btn = document.getElementById('btnTeacherNextRound');
+    btn.textContent = '🔄 重新開啟新的一局';
+    btn.onclick = () => location.reload();
+  }
+
+  document.getElementById('tLogsList').innerHTML = H.logs.slice().reverse().map(l => `<div>• ${l}</div>`).join('');
+}
+
+// ==================== 7. 學生端接收同步與極簡觸控操作 ====================
+function handleStudentReceiveData(msg) {
+  if (msg.type !== 'SYNC_STATE') return;
+  S.myManifesto = msg.myManifesto;
+  S.currentEv = msg.ev;
+  S.rulingBillText = msg.rulingBillText;
+  S.isMyTurn = msg.isMyTurn;
+
+  document.getElementById('screenConnect').classList.add('hidden');
+  document.getElementById('hdrYearBadge').classList.remove('hidden');
+  document.getElementById('hdrYearBadge').textContent = `${msg.year} 年`;
+
+  // 階段 A：選擇開局政策走向
+  if (msg.stage === 'MANIFESTO_RULING' || msg.stage === 'MANIFESTO_OPP') {
+    document.getElementById('screenManifesto').classList.remove('hidden');
+    document.getElementById('screenStudent').classList.add('hidden');
+
+    if (S.myManifesto) {
+      document.getElementById('manifestoOptionsGrid').classList.add('hidden');
+      document.getElementById('btnConfirmManifesto').classList.add('hidden');
+      document.getElementById('manifestoWaitMsg').classList.remove('hidden');
+      document.getElementById('manifestoWaitMsg').textContent = `✅ 你們已鎖定「${MANIFESTOS[S.myManifesto].name}」，請等待另一組完成選擇...`;
+      stopOneMinuteTimer();
+    } else if (!msg.isMyTurn) {
+      document.getElementById('manifestoOptionsGrid').classList.add('hidden');
+      document.getElementById('btnConfirmManifesto').classList.add('hidden');
+      document.getElementById('manifestoWaitMsg').classList.remove('hidden');
+      document.getElementById('manifestoWaitMsg').textContent = '⏳ 請稍候，正在等待第一組（執政黨）先選擇政策走向...';
+      stopOneMinuteTimer();
+    } else {
+      // 輪到本組選擇政策走向（若為在野黨，自動過濾掉 forbiddenManifesto 且不顯示任何提示！）
+      document.getElementById('manifestoOptionsGrid').classList.remove('hidden');
+      document.getElementById('btnConfirmManifesto').classList.remove('hidden');
+      document.getElementById('manifestoWaitMsg').classList.add('hidden');
+      renderStudentManifestoGrid(msg.forbiddenManifesto);
+      startOneMinuteTimer(() => {
+        // 時間到若還沒按確認，自動幫選目前已預選或第一項可用選項
+        const availableKeys = Object.keys(MANIFESTOS).filter(k => k !== msg.forbiddenManifesto);
+        const autoPick = S.selectedManifestoTemp || availableKeys[0];
+        S.selectedManifestoTemp = autoPick; submitManifestoChoice();
+      });
+    }
+    return;
+  }
+
+  // 階段 B：進入年度決策滑動畫面（極簡無量表、無紀錄、無髮夾彎提示）
+  document.getElementById('screenManifesto').classList.add('hidden');
+  document.getElementById('screenStudent').classList.remove('hidden');
+  S.stagedSide = null;
+
+  if (msg.stage === 'ENDED') {
+    stopOneMinuteTimer();
+    document.getElementById('studentActiveSwipeArea').classList.add('hidden');
+    document.getElementById('studentWaitBox').classList.remove('hidden');
+    document.getElementById('sWaitTitle').textContent = '🏆 1987–2001 歷程結束！';
+    document.getElementById('sWaitDesc').textContent = '請看老師大螢幕的最終朝野總結與民意消長分析！';
+    return;
+  }
+
+  if (!msg.isMyTurn) {
+    stopOneMinuteTimer();
+    document.getElementById('studentActiveSwipeArea').classList.add('hidden');
+    document.getElementById('studentWaitBox').classList.remove('hidden');
+    if (msg.stage === 'ROUND_RESULT') {
+      document.getElementById('sWaitTitle').textContent = `📊 ${msg.year} 年度決策已送出！`;
+      document.getElementById('sWaitDesc').textContent = '請看老師投影機上的民意消長結果，等待老師確認進入下一輪。';
+    } else if (msg.stage === 'TURN_RULING') {
+      document.getElementById('sWaitTitle').textContent = `🏛️ ${msg.year} 年：執政黨提案討論中...`;
+      document.getElementById('sWaitDesc').textContent = '執政黨決定政策後，將立刻傳送到你們的畫面，請準備決定支持或反對！';
+    } else {
+      document.getElementById('sWaitTitle').textContent = `📣 ${msg.year} 年：在野黨正在表態中...`;
+      document.getElementById('sWaitDesc').textContent = '你們的政策已送出，等待在野黨決定支持或反對。';
+    }
+    return;
+  }
+
+  // 輪到本組滑動決策！啟動 1 分鐘限制計時器
+  document.getElementById('studentWaitBox').classList.add('hidden');
+  document.getElementById('studentActiveSwipeArea').classList.remove('hidden');
+  document.getElementById('sMyManifestoLabel').textContent = MANIFESTOS[S.myManifesto].name;
+  document.getElementById('sTurnRoleLabel').textContent = msg.isRulingGroup ? '🏛️ 你們是執政黨：請提出政策' : '📣 你們是在野黨：請決定支持或反對';
+
+  renderStudentSwipeCard(msg);
+  startOneMinuteTimer(() => {
+    // 1 分鐘倒數結束自動送出（若未預選則預設左向）
+    const autoSide = S.stagedSide || 'L';
+    S.stagedSide = autoSide; submitStudentDecision();
+  });
+}
+
+function renderStudentManifestoGrid(forbiddenId) {
+  const grid = document.getElementById('manifestoOptionsGrid');
+  // 直接隱藏執政黨已選的選項，不讓在野黨知道自己不能選該項
+  const visibleList = Object.values(MANIFESTOS).filter(m => m.id !== forbiddenId);
+  grid.innerHTML = visibleList.map(m => `
+    <div class="m-opt ${S.selectedManifestoTemp === m.id ? 'selected' : ''}" onclick="pickStudentManifesto('${m.id}', '${forbiddenId || ''}')">
+      <div style="font-weight:bold;font-size:0.95rem;color:#fff;">${m.name}</div>
+      <div style="font-size:0.78rem;color:#94a3b8;margin-top:4px;">${m.desc}</div>
+    </div>
+  `).join('');
+}
+
+function pickStudentManifesto(mId, forbiddenId) {
+  S.selectedManifestoTemp = mId;
+  const btn = document.getElementById('btnConfirmManifesto');
+  btn.disabled = false;
+  btn.textContent = `✅ 確認鎖定：${MANIFESTOS[mId].name}`;
+  renderStudentManifestoGrid(forbiddenId || null);
+}
+
+function submitManifestoChoice() {
+  if (!S.selectedManifestoTemp) return;
+  stopOneMinuteTimer();
+  const pick = S.selectedManifestoTemp;
+  S.selectedManifestoTemp = null;
+  if (isSoloLocal) {
+    handleHostReceiveData(null, { type: 'PICK_MANIFESTO', role: S.role, manifestoId: pick });
+    // 若是單機且開啟 AI 扮演第二組，自動幫第二組從剩餘路線中挑一項並進入 1987 年！
+    if (soloAiOpp && H.stage === 'MANIFESTO_OPP') {
+      const avail = Object.keys(MANIFESTOS).filter(k => k !== H.manifestos.RULING);
+      const aiPick = avail[Math.floor(Math.random() * avail.length)];
+      handleHostReceiveData(null, { type: 'PICK_MANIFESTO', role: 'OPP', manifestoId: aiPick });
+    }
+    syncSoloLocalView();
+    return;
+  }
+  if (!hostConn) return;
+  hostConn.send({ type: 'PICK_MANIFESTO', role: S.role, manifestoId: pick });
+}
+
+// ==================== 8. 學生端 Tinder 左右拖曳手勢與卡片渲染 ====================
 const swipeCard = document.getElementById('swipeCard');
 const stampL = document.getElementById('stampL');
 const stampR = document.getElementById('stampR');
 let pointerActive = false, startX = 0, currentDeltaX = 0;
 
 swipeCard.addEventListener('pointerdown', (e) => {
-  if (e.target.closest('.opt-pill-box')) return;
+  if (!S.isMyTurn || e.target.closest('.opt-box')) return;
   pointerActive = true;
   startX = e.clientX;
   currentDeltaX = 0;
@@ -880,32 +1453,31 @@ swipeCard.addEventListener('pointermove', (e) => {
   else { stampL.style.opacity = 0; stampR.style.opacity = 0; }
 });
 
-function handlePointerRelease(e) {
+function handleStudentRelease(e) {
   if (!pointerActive) return;
   pointerActive = false;
   swipeCard.classList.remove('dragging');
   if (e && e.pointerId !== undefined) { try { swipeCard.releasePointerCapture(e.pointerId); } catch (_) {} }
-  if (currentDeltaX <= -65) stageChoice('L');
-  else if (currentDeltaX >= 65) stageChoice('R');
-  else applyCardRestingPose();
+  if (currentDeltaX <= -65) stageStudentChoice('L');
+  else if (currentDeltaX >= 65) stageStudentChoice('R');
+  else applyStudentCardPose();
 }
-swipeCard.addEventListener('pointerup', handlePointerRelease);
-swipeCard.addEventListener('pointercancel', handlePointerRelease);
+swipeCard.addEventListener('pointerup', handleStudentRelease);
+swipeCard.addEventListener('pointercancel', handleStudentRelease);
 
 window.addEventListener('keydown', (e) => {
-  if (!document.getElementById('setupModal').classList.contains('hidden')) return;
-  if (!document.getElementById('resultModal').classList.contains('hidden')) return;
-  if (e.key === 'ArrowLeft') stageChoice('L');
-  if (e.key === 'ArrowRight') stageChoice('R');
+  if (!S.isMyTurn) return;
+  if (e.key === 'ArrowLeft') stageStudentChoice('L');
+  if (e.key === 'ArrowRight') stageStudentChoice('R');
 });
 
-function applyCardRestingPose() {
+function applyStudentCardPose() {
   swipeCard.classList.remove('staged-L', 'staged-R');
-  if (G.stagedSide === 'L') {
+  if (S.stagedSide === 'L') {
     swipeCard.classList.add('staged-L');
     swipeCard.style.transform = 'translateX(-16px) rotate(-2.2deg)';
     stampL.style.opacity = 1; stampR.style.opacity = 0;
-  } else if (G.stagedSide === 'R') {
+  } else if (S.stagedSide === 'R') {
     swipeCard.classList.add('staged-R');
     swipeCard.style.transform = 'translateX(16px) rotate(2.2deg)';
     stampR.style.opacity = 1; stampL.style.opacity = 0;
@@ -915,511 +1487,92 @@ function applyCardRestingPose() {
   }
 }
 
-function stageChoice(side) {
-  G.stagedSide = side;
-  renderAll();
+function stageStudentChoice(side) {
+  S.stagedSide = side;
+  document.getElementById('sOptBoxL').classList.toggle('active-L', side === 'L');
+  document.getElementById('sOptBoxR').classList.toggle('active-R', side === 'R');
+  applyStudentCardPose();
+
+  const btn = document.getElementById('btnStudentConfirm');
+  btn.disabled = false;
+  if (S.lastSyncMsg && !S.lastSyncMsg.isRulingGroup) {
+    btn.textContent = side === 'L' ? '✅ 確認拍板：支持執政黨政策' : '✅ 確認拍板：反對執政黨政策';
+  } else {
+    btn.textContent = `✅ 確認拍板：提出方案 ${side === 'L' ? 'A' : 'B'}`;
+  }
 }
 
-// ==================== 5. 畫面渲染（自動切換「執政黨提案」與「在野黨支持/反對」） ====================
-function renderAll() {
-  const ev = YEARLY_EVENTS[G.yearIdx];
-  const rulingTeam = G.teams[G.rulingTeamIdx];
-  const oppTeam = G.teams[1 - G.rulingTeamIdx];
-  const rulingM = MANIFESTOS[rulingTeam.manifestoKey];
-  const oppM = MANIFESTOS[oppTeam.manifestoKey];
+function renderStudentSwipeCard(msg) {
+  S.lastSyncMsg = msg;
+  const ev = msg.ev;
+  document.getElementById('sEvYearTag').textContent = `${ev.year} 年・${msg.isElection ? '🗳️ 全國大選年' : '年度重大事件'}`;
+  document.getElementById('sEvTitle').textContent = ev.title;
+  document.getElementById('sEvDesc').textContent = ev.desc;
 
-  // 頂部年份與大選倒數
-  const yBadge = document.getElementById('yearBadge');
-  yBadge.textContent = `${ev.year} 年（第 ${G.yearIdx + 1} / ${YEARLY_EVENTS.length} 年）`;
-  const eBadge = document.getElementById('electionCountdownBadge');
-  if (ev.isElection) {
-    eBadge.textContent = `🔥 ${ev.year} 全國大選決戰年！`;
-    eBadge.classList.add('election-pill');
-  } else {
-    const nextElecYear = [1990, 1994, 1998].find(y => y > ev.year);
-    eBadge.textContent = nextElecYear ? `🗳️ 距離大選：還有 ${nextElecYear - ev.year} 年` : '🏁 任期最終階段';
-    eBadge.classList.remove('election-pill');
-  }
-
-  // 四大發展量表
-  ['tech', 'eco', 'pop', 'eng'].forEach(k => {
-    const val = G.meters[k];
-    document.getElementById(`mVal_${k}`).textContent = `${val} / 100`;
-    const bar = document.getElementById(`mBar_${k}`);
-    bar.style.width = `${Math.min(100, Math.max(0, val))}%`;
-    if (val <= 20 || val >= 85) bar.style.background = '#ef4444';
-    else {
-      const colors = { tech: '#38bdf8', eco: '#34d399', pop: '#fbbf24', eng: '#c084fc' };
-      bar.style.background = colors[k];
-    }
-    document.getElementById(`mCard_${k}`).classList.remove('affected');
-    document.getElementById(`mDot_${k}`).innerHTML = '';
-  });
-
-  // 朝野雙陣營資訊卡與選民支持對比條
-  document.getElementById('rulingNameLabel').textContent = `🏛️ 執政黨（${rulingTeam.baseName}）`;
-  document.getElementById('rulingManifestoLabel').textContent = rulingM.name;
-  document.getElementById('rulingIntegrity').textContent = `堅守 ${rulingTeam.loyal}／髮夾彎 ${rulingTeam.uturn}`;
-
-  document.getElementById('oppNameLabel').textContent = `📣 在野黨（${oppTeam.baseName}）`;
-  document.getElementById('oppManifestoLabel').textContent = oppM.name;
-  document.getElementById('oppIntegrity').textContent = `堅守 ${oppTeam.loyal}／髮夾彎 ${oppTeam.uturn}`;
-
-  document.getElementById('boxRulingParty').classList.toggle('active-turn', G.phase === 'RULING');
-  document.getElementById('boxOppParty').classList.toggle('active-turn', G.phase === 'OPP');
-
-  const oppPoll = 100 - G.rulingPoll;
-  document.getElementById('pollRulingText').textContent = `執政黨民意 ${G.rulingPoll}%`;
-  document.getElementById('pollOppText').textContent = `在野黨民意 ${oppPoll}%`;
-  document.getElementById('pollRulingBar').style.width = `${G.rulingPoll}%`;
-  document.getElementById('pollOppBar').style.width = `${oppPoll}%`;
-
-  // 卡牌內容依階段切換
-  document.getElementById('evYearTag').textContent = `${ev.year} 年・${ev.isElection ? '🗳️ 全國大選決戰年' : '年度重大施政考驗'}`;
-  document.getElementById('evTitle').textContent = ev.title;
-  document.getElementById('evDesc').textContent = ev.desc;
-
-  const billBanner = document.getElementById('rulingBillBanner');
-  const activeTeam = G.phase === 'RULING' ? rulingTeam : oppTeam;
-  const activeM = MANIFESTOS[activeTeam.manifestoKey];
-
-  if (G.phase === 'RULING') {
-    document.getElementById('phaseTurnTitle').textContent = `🏛️ 第 1 步：執政黨（${rulingTeam.baseName}）提案決策`;
+  const billBanner = document.getElementById('sRulingBillBanner');
+  if (msg.isRulingGroup) {
     billBanner.classList.add('hidden');
-    document.getElementById('guideLeftText').textContent = '⬅️ 左滑：提出方案 A';
-    document.getElementById('guideRightText').textContent = '右滑：提出方案 B ➡️';
-    document.getElementById('stampL').textContent = '⬅️ 提案 A';
-    document.getElementById('stampR').textContent = '提案 B ➡️';
-    document.getElementById('labelOptL').textContent = '⬅️ 左滑：政策方案 A';
-    document.getElementById('labelOptR').textContent = '➡️ 右滑：政策方案 B';
-    document.getElementById('textChoiceL').textContent = ev.L.text;
-    document.getElementById('textChoiceR').textContent = ev.R.text;
-    document.getElementById('impChoiceL').textContent = `波動向度：${formatAffectedIcons(ev.L.fx)}`;
-    document.getElementById('impChoiceR').textContent = `波動向度：${formatAffectedIcons(ev.R.fx)}`;
-    document.getElementById('btnQuickL').textContent = '⬅️ 預選 A';
-    document.getElementById('btnQuickR').textContent = '預選 B ➡️';
+    document.getElementById('sGuideL').textContent = '⬅️ 左滑：提出方案 A';
+    document.getElementById('sGuideR').textContent = '右滑：提出方案 B ➡️';
+    document.getElementById('stampL').textContent = '⬅️ 方案 A';
+    document.getElementById('stampR').textContent = '方案 B ➡️';
+    document.getElementById('sOptTitleL').textContent = '⬅️ 左滑：方案 A';
+    document.getElementById('sOptTitleR').textContent = '➡️ 右滑：方案 B';
+    document.getElementById('sOptTextL').textContent = ev.LText;
+    document.getElementById('sOptTextR').textContent = ev.RText;
+    document.getElementById('sBtnQuickL').textContent = '⬅️ 預選 A';
+    document.getElementById('sBtnQuickR').textContent = '預選 B ➡️';
   } else {
-    // 在野黨回應階段：顯示執政黨已拍板的政策，讓在野黨滑動「支持」或「反對」
-    const rulingPicked = ev[G.currentRulingChoice];
-    const altSide = G.currentRulingChoice === 'L' ? 'R' : 'L';
-    const altPolicy = ev[altSide];
-
-    document.getElementById('phaseTurnTitle').textContent = `📣 第 2 步：在野黨（${oppTeam.baseName}）表態攻防`;
+    // 在野黨：收到執政黨政策後，決定支持或反對（不提示髮夾彎）
     billBanner.classList.remove('hidden');
-    billBanner.innerHTML = `🏛️ <strong>執政黨（${rulingTeam.baseName}）已拍板推動：</strong>「${rulingPicked.text}」<br><span style="font-size:0.78rem;color:#bae6fd;">請在野黨決定要「支持朝野合作」或「反對並提出在野替代方案」！</span>`;
-
-    document.getElementById('guideLeftText').textContent = '⬅️ 左滑：支持執政黨政策';
-    document.getElementById('guideRightText').textContent = '右滑：反對並提替代案 ➡️';
-    document.getElementById('stampL').textContent = '⬅️ 支持合作';
-    document.getElementById('stampR').textContent = '反對制衡 ➡️';
-    document.getElementById('labelOptL').textContent = '⬅️ 左滑：【支持】執政黨方案';
-    document.getElementById('labelOptR').textContent = '➡️ 右滑：【反對】執政黨並主張替代案';
-    document.getElementById('textChoiceL').textContent = `同意執政黨方向：「${rulingPicked.text}」（朝野合作穩定政局）`;
-    document.getElementById('textChoiceR').textContent = `反對執政黨，改主張：「${altPolicy.text}」`;
-    document.getElementById('impChoiceL').textContent = '效果：減少社會內耗，但受執政政策成敗連帶影響';
-    document.getElementById('impChoiceR').textContent = '效果：鮮明在野監督，若執政背離民意將大幅吸走選票';
-    document.getElementById('btnQuickL').textContent = '⬅️ 預選支持';
-    document.getElementById('btnQuickR').textContent = '預選反對 ➡️';
+    billBanner.innerHTML = `🏛️ <strong>執政黨剛剛提出的政策：</strong>「${msg.rulingBillText}」<br><span style="font-size:0.8rem;color:#bae6fd;">請決定你們要「支持」還是「反對」！</span>`;
+    document.getElementById('sGuideL').textContent = '⬅️ 左滑：支持執政黨';
+    document.getElementById('sGuideR').textContent = '右滑：反對執政黨 ➡️';
+    document.getElementById('stampL').textContent = '⬅️ 支持';
+    document.getElementById('stampR').textContent = '反對 ➡️';
+    document.getElementById('sOptTitleL').textContent = '⬅️ 左滑：【支持】執政黨政策';
+    document.getElementById('sOptTitleR').textContent = '➡️ 右滑：【反對】執政黨政策';
+    document.getElementById('sOptTextL').textContent = `同意並支持執政黨推動：「${msg.rulingBillText}」`;
+    document.getElementById('sOptTextR').textContent = `反對執政黨的提案，主張採取另一種政策路線`;
+    document.getElementById('sBtnQuickL').textContent = '⬅️ 預選支持';
+    document.getElementById('sBtnQuickR').textContent = '預選反對 ➡️';
   }
 
-  document.getElementById('boxOptL').classList.toggle('active-L', G.stagedSide === 'L');
-  document.getElementById('boxOptR').classList.toggle('active-R', G.stagedSide === 'R');
-  applyCardRestingPose();
-
-  const btnConf = document.getElementById('btnConfirmDecision');
-  if (!G.stagedSide) {
-    btnConf.disabled = true;
-    btnConf.textContent = '請先左右滑動卡片預選立場';
-    document.getElementById('debateBox').innerHTML = `💬 <strong>當前決策組（${activeTeam.baseName}｜承諾：${activeM.name}）：</strong>請用手指左右滑動卡片預選，組內討論 30 秒後再按下確認拍板！`;
-  } else {
-    btnConf.disabled = false;
-    let targetStance = [];
-    if (G.phase === 'RULING') {
-      const picked = ev[G.stagedSide];
-      targetStance = picked.stance;
-      btnConf.textContent = `✅ 執政黨確認拍板：方案 ${G.stagedSide === 'L' ? 'A' : 'B'}`;
-      Object.keys(picked.fx).forEach(k => {
-        if (picked.fx[k] !== 0) {
-          document.getElementById(`mCard_${k}`).classList.add('affected');
-          document.getElementById(`mDot_${k}`).innerHTML = `<span class="impact-dot">將產生波動</span>`;
-        }
-      });
-    } else {
-      const effectiveSide = G.stagedSide === 'L' ? G.currentRulingChoice : (G.currentRulingChoice === 'L' ? 'R' : 'L');
-      targetStance = ev[effectiveSide].stance;
-      btnConf.textContent = `✅ 在野黨確認表態：${G.stagedSide === 'L' ? '支持執政黨' : '反對並提替代案'}`;
-    }
-
-    const isAligned = targetStance.includes(activeTeam.manifestoKey);
-    document.getElementById('debateBox').innerHTML = `
-      💬 <strong>組內 30 秒思辨檢核（${activeTeam.baseName}）：</strong><br>
-      1. 這個選擇讓哪一群人受益、誰承擔代價？<br>
-      2. 理念一致性檢核：你們開局承諾的是 <strong>${activeM.name}</strong>，${isAligned ? '<span style="color:#34d399;">此表態符合你們的政策走向！</span>' : '<span style="color:#fca5a5;">⚠️ 注意：此表態與你們開局的政策走向衝突（恐觸發髮夾彎扣民意）！</span>'}
-    `;
-  }
-
-  // 更新右側日誌
-  const logList = document.getElementById('historyLogList');
-  if (G.logs.length > 0) {
-    logList.innerHTML = G.logs.slice().reverse().map(l => `
-      <div class="log-entry ${l.type}">
-        <strong>${l.title}</strong><br>
-        <span style="color:#cbd5e1;">${l.desc}</span>
-      </div>
-    `).join('');
-  }
-}
-
-function formatAffectedIcons(fx) {
-  const names = { tech: '🔬科技', eco: '🌿永續', pop: '🏛️民意', eng: '⚡能源' };
-  return Object.entries(fx).filter(([k, v]) => v !== 0).map(([k]) => names[k]).join('、');
-}
-
-// ==================== 6. 確認決策：執政黨提案 ➔ 在野黨表態 ➔ 年度雙向判定 ====================
-function confirmStagedChoice() {
-  if (!G.stagedSide) return;
-
-  if (G.phase === 'RULING') {
-    G.currentRulingChoice = G.stagedSide;
-    G.stagedSide = null;
-    G.phase = 'OPP';
-
-    // 若開啟單組 AI 模式，電腦在野黨自動根據自身政策走向決定支持或反對
-    if (G.aiOpp) {
-      const ev = YEARLY_EVENTS[G.yearIdx];
-      const oppTeam = G.teams[1 - G.rulingTeamIdx];
-      const rulingPicked = ev[G.currentRulingChoice];
-      const oppAgrees = rulingPicked.stance.includes(oppTeam.manifestoKey);
-      resolveYearOutcome(oppAgrees ? 'L' : 'R');
-    } else {
-      renderAll();
-    }
-    return;
-  }
-
-  // 在野黨完成表態，進入該年度完整結算
-  const oppChoice = G.stagedSide; // 'L' = 支持執政黨, 'R' = 反對並提替代案
-  G.stagedSide = null;
-  resolveYearOutcome(oppChoice);
-}
-
-function resolveYearOutcome(oppChoice) {
-  const ev = YEARLY_EVENTS[G.yearIdx];
-  const rulingTeam = G.teams[G.rulingTeamIdx];
-  const oppTeam = G.teams[1 - G.rulingTeamIdx];
-  const rulingSide = G.currentRulingChoice; // 'L' | 'R'
-  const oppEffectiveSide = (oppChoice === 'L') ? rulingSide : (rulingSide === 'L' ? 'R' : 'L');
-
-  const rPolicy = ev[rulingSide];
-  const oPolicy = ev[oppEffectiveSide];
-
-  // 1. 判定雙方「政策方向是否符合各自開局理念（誠信 vs 髮夾彎）」
-  const rLoyal = rPolicy.stance.includes(rulingTeam.manifestoKey);
-  const oLoyal = oPolicy.stance.includes(oppTeam.manifestoKey);
-  if (rLoyal) rulingTeam.loyal++; else rulingTeam.uturn++;
-  if (oLoyal) oppTeam.loyal++; else oppTeam.uturn++;
-
-  // 2. 判定雙方「是否順應當年度社會多數民意 (popularSide)」
-  const rPopular = (ev.popularSide === 'BOTH' || ev.popularSide === rulingSide);
-  const oPopular = (ev.popularSide === 'BOTH' || ev.popularSide === oppEffectiveSide);
-
-  // 3. 計算四大發展量表變動（以執政黨拍板政策為主軸，若在野黨支持則額外 +2 社會民意穩定）
-  const delta = { ...rPolicy.fx };
-  if (oppChoice === 'L') delta.pop = (delta.pop || 0) + 3; // 朝野合作減少社會對立
-  if (!rLoyal) delta.pop = (delta.pop || 0) - 6;           // 執政黨髮夾彎損害社會信任
-
-  ['tech', 'eco', 'pop', 'eng'].forEach(k => {
-    G.meters[k] = Math.min(100, Math.max(0, G.meters[k] + (delta[k] || 0)));
-  });
-
-  // 4. 計算「執政黨 vs 在野黨」民意支持率消長
-  let pollShift = 0;
-  // 執政黨加減分
-  pollShift += rLoyal ? 3 : -7;      // 堅守理念 +3%，髮夾彎重扣 -7%
-  pollShift += rPopular ? 4 : -4;    // 順應主流民意 +4%，背離民意 -4%
-  // 在野黨表現對執政民意的反向拉扯
-  if (oppChoice === 'R') {
-    // 在野黨提出反對替代案
-    if (oLoyal && oPopular && !rPopular) pollShift -= 6; // 在野黨既守住理念又站對民意風向，大幅吸走執政選票！
-    if (!oLoyal) pollShift += 4;                         // 在野黨為了反對而反對（自己髮夾彎），反讓執政黨得利
-  } else {
-    // 在野黨選擇支持執政黨
-    if (!rPopular) pollShift -= 2; // 朝野一起背離民意，執政黨仍需負主要責任
-  }
-
-  G.rulingPoll = Math.min(82, Math.max(18, G.rulingPoll + pollShift));
-  const oppPoll = 100 - G.rulingPoll;
-
-  const deltaStr = [
-    `🔬科技 ${delta.tech >= 0 ? '+' : ''}${delta.tech || 0}`,
-    `🌿永續 ${delta.eco >= 0 ? '+' : ''}${delta.eco || 0}`,
-    `🏛️社會基礎 ${delta.pop >= 0 ? '+' : ''}${delta.pop || 0}`,
-    `⚡能源 ${delta.eng >= 0 ? '+' : ''}${delta.eng || 0}`
-  ].join(' ｜ ');
-
-  G.logs.push({
-    title: `${ev.year} 年：${ev.title.split('：')[1] || ev.title}`,
-    desc: `執政(${rulingTeam.baseName})${rLoyal ? '守理念' : '⚠️髮夾彎'}・${rPopular ? '順民意' : '逆民意'} ｜ 在野(${oppTeam.baseName})${oppChoice === 'L' ? '支持' : '反對'}・${oLoyal ? '守理念' : '⚠️髮夾彎'} ➔ 民意 ${G.rulingPoll}% : ${oppPoll}%`,
-    type: (!rLoyal || !oLoyal) ? 'uturn' : 'loyal'
-  });
-
-  renderAll();
-
-  // 檢查是否觸發四向度歸 0 或爆滿的重大國政危機
-  const crisis = checkCrisis();
-
-  // 組合年度判定報告
-  let html = `
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
-      <div style="background:#090e1a;padding:10px;border-radius:8px;border-left:4px solid #38bdf8;">
-        <strong style="color:#38bdf8;">🏛️ 執政黨（${rulingTeam.baseName}）判定</strong>
-        <div style="font-size:0.8rem;margin-top:4px;">主張：${rPolicy.text}</div>
-        <div style="margin-top:6px;font-size:0.8rem;">
-          • 理念檢核：${rLoyal ? '<span style="color:#34d399;">✅ 符合開局承諾</span>' : '<span style="color:#f87171;">⚠️ 政策髮夾彎（重扣民意）</span>'}<br>
-          • 民意風向：${rPopular ? '<span style="color:#34d399;">👍 順應主流民意</span>' : '<span style="color:#fbbf24;">👎 背離社會期待</span>'}
-        </div>
-      </div>
-
-      <div style="background:#090e1a;padding:10px;border-radius:8px;border-left:4px solid #fbbf24;">
-        <strong style="color:#fbbf24;">📣 在野黨（${oppTeam.baseName}）判定</strong>
-        <div style="font-size:0.8rem;margin-top:4px;">立場：<strong>${oppChoice === 'L' ? '支持執政黨方案' : '反對並主張替代方案'}</strong></div>
-        <div style="margin-top:6px;font-size:0.8rem;">
-          • 理念檢核：${oLoyal ? '<span style="color:#34d399;">✅ 符合開局承諾</span>' : '<span style="color:#f87171;">⚠️ 立場髮夾彎（失去公信）</span>'}<br>
-          • 民意風向：${oPopular ? '<span style="color:#34d399;">👍 站對主流民意</span>' : '<span style="color:#fbbf24;">👎 與民意脫節</span>'}
-        </div>
-      </div>
-    </div>
-
-    <div style="background:#1e293b;padding:10px 12px;border-radius:8px;font-size:0.86rem;margin-bottom:8px;">
-      <div><strong>📊 發展量表變動：</strong><span style="color:var(--amber);">${deltaStr}</span></div>
-      <div style="margin-top:4px;"><strong>🗳️ 最新全島民意對比：</strong>執政黨 <strong>${G.rulingPoll}%</strong> vs. 在野黨 <strong>${oppPoll}%</strong>（${pollShift >= 0 ? `執政 +${pollShift}%` : `執政 ${pollShift}%`}）</div>
-    </div>
-  `;
-
-  if (crisis) {
-    html += `<div style="padding:10px;background:rgba(127,29,29,0.45);border:1px solid #ef4444;border-radius:8px;color:#fecaca;"><strong>🚨 國家發展失衡危機：</strong>${crisis}</div>`;
-    document.getElementById('resTitle').textContent = `🚨 ${ev.year} 年爆發重大國政危機！`;
-    document.getElementById('resBody').innerHTML = html;
-    const btn = document.getElementById('resNextBtn');
-    btn.textContent = '查看最終歷史總結';
-    G.pendingNextAction = 'FINAL';
-    document.getElementById('resultModal').classList.remove('hidden');
-    return;
-  }
-
-  document.getElementById('resTitle').textContent = `📰 ${ev.year} 年度朝野攻防結果揭曉`;
-  document.getElementById('resBody').innerHTML = html;
-  const btn = document.getElementById('resNextBtn');
-
-  if (ev.isElection) {
-    btn.textContent = `🗳️ 進入 ${ev.year} 年全國大選即時開票動畫！`;
-    G.pendingNextAction = 'ELECTION';
-  } else if (G.yearIdx + 1 >= YEARLY_EVENTS.length) {
-    btn.textContent = '🏆 進入 2001 年最終歷史總結！';
-    G.pendingNextAction = 'FINAL';
-  } else {
-    btn.textContent = `繼續進入 ${YEARLY_EVENTS[G.yearIdx + 1].year} 年 ➡️`;
-    G.pendingNextAction = 'NEXT_YEAR';
-  }
-  document.getElementById('resultModal').classList.remove('hidden');
-}
-
-function checkCrisis() {
-  const m = G.meters;
-  if (m.tech <= 0) return '🔬 科技與經濟完全停滯，台灣在國際產業競爭中被淘汰！';
-  if (m.tech >= 100) return '🔬 盲目追求極端科技與工業過熱，引發結構性失業與社會失控！';
-  if (m.eco <= 0) return '🌿 環境永續徹底崩潰！嚴重公害與國際綠色制裁迫使政府倒台！';
-  if (m.eco >= 100) return '🌿 極端零開發環保管制導致工廠停擺、民生物資嚴重短缺！';
-  if (m.pop <= 0) return '🏛️ 社會民意基礎徹底瓦解，全國大罷工迫使政局重組！';
-  if (m.pop >= 100) return '🏛️ 陷入無止盡的短期民粹討好，國家失去長遠治理能力！';
-  if (m.eng <= 0) return '⚡ 能源與財政徹底枯竭！全台無限期大停電，基礎設施癱瘓！';
-  if (m.eng >= 100) return '⚡ 能源與重工業寡頭過度壟斷國家命脈，引發嚴重貪腐與反壟斷抗爭！';
-  return null;
-}
-
-function handleModalNext() {
-  if (G.pendingNextAction === 'ELECTION') {
-    runElectionAnimationModal();
-  } else if (G.pendingNextAction === 'FINAL') {
-    showFinalSummary();
-  } else {
-    document.getElementById('resultModal').classList.add('hidden');
-    G.yearIdx++;
-    G.phase = 'RULING';
-    G.currentRulingChoice = null;
-    G.stagedSide = null;
-    renderAll();
-  }
-}
-
-// ==================== 7. 🗳️ 投票年開票動畫（爭取選民支持，未達標則政黨輪替！） ====================
-let ballotAnimTimer = null;
-
-function runElectionAnimationModal() {
-  const ev = YEARLY_EVENTS[G.yearIdx];
-  const rulingTeam = G.teams[G.rulingTeamIdx];
-  const oppTeam = G.teams[1 - G.rulingTeamIdx];
-  const targetRulingPct = G.rulingPoll;
-  const targetOppPct = 100 - targetRulingPct;
-
-  document.getElementById('resTitle').textContent = `🗳️ ${ev.year} 年全國大選即時開票實況轉播`;
-  document.getElementById('resBody').innerHTML = `
-    <p style="font-size:0.86rem;color:var(--muted);">全國各縣市投開票所正在開出選票！執政黨<strong>（${rulingTeam.baseName}）</strong>必須守住 <strong>50% 以上</strong>選民支持才能連任，否則將敗選並由在野黨<strong>（${oppTeam.baseName}）</strong>政黨輪替！</p>
-    <div class="ballot-stage">
-      <div style="display:flex;justify-content:space-between;font-weight:bold;font-size:0.95rem;">
-        <span style="color:#38bdf8;">🏛️ 執政：${rulingTeam.baseName} <span id="animRulingNum">0%</span></span>
-        <span style="color:#fbbf24;"><span id="animOppNum">0%</span> 在野：${oppTeam.baseName} 📣</span>
-      </div>
-      <div class="vote-race-bar">
-        <div class="vote-fill-ruling" id="animRulingFill" style="width:50%;">50%</div>
-        <div class="vote-fill-opp" id="animOppFill" style="width:50%;">50%</div>
-      </div>
-      <div class="ballot-ticker" id="ballotTickerText">📡 正在連線北台灣（雙北、桃竹苗）開票所...</div>
-    </div>
-    <div id="electionFinalVerdict" class="hidden"></div>
-  `;
-
-  const btn = document.getElementById('resNextBtn');
+  document.getElementById('sOptBoxL').classList.remove('active-L');
+  document.getElementById('sOptBoxR').classList.remove('active-R');
+  applyStudentCardPose();
+  const btn = document.getElementById('btnStudentConfirm');
   btn.disabled = true;
-  btn.textContent = '⏳ 開票計票中，請稍候...';
+  btn.textContent = '請先左右滑動卡片選擇方案';
+}
 
-  const regions = [
-    '📡 北台灣（雙北、桃竹苗科學園區）票匭開出...',
-    '📡 中台灣（中彰投工業與農業區）票匭開出...',
-    '📡 南台灣（雲嘉南、高屏港都區）票匭開出...',
-    '📡 東台灣與離島最後票匭匯入總計...'
-  ];
-
-  let step = 0;
-  clearInterval(ballotAnimTimer);
-  ballotAnimTimer = setInterval(() => {
-    step++;
-    // 製造開票拉鋸起伏感，最後一步精準收斂到實際民意結果
-    let curR = 50;
-    if (step < 16) {
-      const progress = step / 16;
-      const swing = Math.sin(step * 1.4) * (1 - progress) * 14;
-      curR = Math.round(50 + (targetRulingPct - 50) * progress + swing);
-      curR = Math.min(85, Math.max(15, curR));
-      document.getElementById('ballotTickerText').textContent = regions[Math.min(3, Math.floor(step / 4))];
-    } else {
-      curR = targetRulingPct;
-      clearInterval(ballotAnimTimer);
-      finishElectionVerdict(ev.year, curR, 100 - curR);
+function submitStudentDecision() {
+  if (!S.stagedSide) return;
+  stopOneMinuteTimer();
+  const chosenSide = S.stagedSide;
+  S.stagedSide = null;
+  if (isSoloLocal) {
+    handleHostReceiveData(null, { type: 'SUBMIT_DECISION', role: S.role, side: chosenSide });
+    // 若開啟單機 AI 且現在輪到電腦AI（無論電腦AI當下是在野黨還是政黨輪替後的執政黨），自動決策！
+    if (soloAiOpp) {
+      const aiRole = 'OPP';
+      const ev = YEARLY_EVENTS[H.yearIdx];
+      const aiMan = H.manifestos[aiRole];
+      if (H.stage === 'TURN_OPP' && H.rulingRole !== aiRole) {
+        const rulingPicked = ev[H.currentRulingChoice];
+        const aiSupport = rulingPicked.stance.includes(aiMan) ? 'L' : 'R';
+        handleHostReceiveData(null, { type: 'SUBMIT_DECISION', role: aiRole, side: aiSupport });
+      } else if (H.stage === 'TURN_RULING' && H.rulingRole === aiRole) {
+        const aiSide = ev.L.stance.includes(aiMan) ? 'L' : 'R';
+        handleHostReceiveData(null, { type: 'SUBMIT_DECISION', role: aiRole, side: aiSide });
+      }
     }
-
-    const curO = 100 - curR;
-    document.getElementById('animRulingNum').textContent = `${curR}%`;
-    document.getElementById('animOppNum').textContent = `${curO}%`;
-    document.getElementById('animRulingFill').style.width = `${curR}%`;
-    document.getElementById('animRulingFill').textContent = `${curR}%`;
-    document.getElementById('animOppFill').style.width = `${curO}%`;
-    document.getElementById('animOppFill').textContent = `${curO}%`;
-  }, 180);
-}
-
-function finishElectionVerdict(year, rPct, oPct) {
-  const rulingTeam = G.teams[G.rulingTeamIdx];
-  const oppTeam = G.teams[1 - G.rulingTeamIdx];
-  const verdictBox = document.getElementById('electionFinalVerdict');
-  verdictBox.classList.remove('hidden');
-  document.getElementById('ballotTickerText').textContent = '✅ 全國投開票所開票完成！';
-
-  if (rPct >= 50) {
-    // 執政黨成功連任
-    G.logs.push({
-      title: `🗳️ ${year} 年全國大選：執政黨（${rulingTeam.baseName}）成功連任！`,
-      desc: `開票結果 ${rPct}% vs ${oPct}%，選民肯定執政方向，繼續掌舵國家。`,
-      type: 'elec'
-    });
-    verdictBox.innerHTML = `
-      <div style="padding:12px;background:rgba(6,78,59,0.55);border:1.5px solid #34d399;border-radius:10px;color:#d1fae5;">
-        <strong>🎉 選舉結果揭曉：執政黨（${rulingTeam.baseName}）獲得 ${rPct}% 選票，成功連任！</strong><br>
-        <span style="font-size:0.84rem;">執政黨順利通過民意考驗，未來四年將繼續主導國家政策提案。</span>
-      </div>
-    `;
-  } else {
-    // 執政黨得票不如預期（< 50%），敗選並政黨輪替！
-    G.rulingTeamIdx = 1 - G.rulingTeamIdx;
-    G.rulingPoll = Math.max(52, oPct); // 新上任的執政黨帶著勝選蜜月期民意上台
-    G.logs.push({
-      title: `🔄 ${year} 年全國大選：【政黨輪替】在野黨（${oppTeam.baseName}）勝選執政！`,
-      desc: `原執政黨僅獲 ${rPct}% 未達預期門檻而敗選，由 ${oppTeam.baseName}（${oPct}%）接掌執政權！`,
-      type: 'elec'
-    });
-    verdictBox.innerHTML = `
-      <div style="padding:12px;background:rgba(120,53,15,0.55);border:1.5px solid #fbbf24;border-radius:10px;color:#fef3c7;">
-        <strong>🔄 選舉結果揭曉：原執政黨僅獲 ${rPct}%（未達 50% 門檻），執政失敗！</strong><br>
-        <span style="font-size:0.85rem;">在野黨（<strong>${oppTeam.baseName}</strong>）以 <strong>${oPct}%</strong> 贏得大選！明年起兩組角色互換，由 <strong>${oppTeam.baseName}</strong> 成為新任執政黨提出政策！</span>
-      </div>
-    `;
+    syncSoloLocalView();
+    return;
   }
-
-  const btn = document.getElementById('resNextBtn');
-  btn.disabled = false;
-  if (G.yearIdx + 1 >= YEARLY_EVENTS.length) {
-    btn.textContent = '🏆 進入 2001 年最終歷史總結！';
-    G.pendingNextAction = 'FINAL';
-  } else {
-    btn.textContent = `進入 ${YEARLY_EVENTS[G.yearIdx + 1].year} 年新任期 ➡️`;
-    G.pendingNextAction = 'NEXT_YEAR';
-  }
+  if (!hostConn) return;
+  hostConn.send({ type: 'SUBMIT_DECISION', role: S.role, side: chosenSide });
 }
-
-// ==================== 8. 2001 年最終歷史總結 ====================
-function showFinalSummary() {
-  const m = G.meters;
-  const rulingTeam = G.teams[G.rulingTeamIdx];
-  const oppTeam = G.teams[1 - G.rulingTeamIdx];
-
-  let routeEval = '';
-  if (m.eco >= 65 && m.tech >= 65) {
-    routeEval = '🌟 【綠色矽島典範】：成功在 15 年轉型中兼顧科技產業成長與環境永續，實現世代正義！';
-  } else if (m.tech > m.eco + 20) {
-    routeEval = '🏭 【先發展後治理路線】：科技與能源實力大幅躍升，但環境永續指標偏低，下一代面臨生態修復考驗。';
-  } else if (m.eco > m.tech + 20) {
-    routeEval = '🌿 【生態保育優先路線】：環境獲得良好守護，但科技與產業競爭力相對保守。';
-  } else {
-    routeEval = '⚖️ 【動態平衡路線】：在多次朝野攻防與三次大選洗禮下，穩健維持了台灣四大發展向度的平衡。';
-  }
-
-  document.getElementById('resTitle').textContent = '🏆 1987–2001 台灣轉型歷程 — 最終朝野執政總結';
-  document.getElementById('resBody').innerHTML = `
-    <div style="background:#090e1a;padding:12px;border-radius:10px;border-left:4px solid var(--blue);margin-bottom:10px;">
-      <div style="font-size:0.86rem;font-weight:bold;color:var(--amber);margin-bottom:6px;">📊 2001 年國家四大發展量表最終成績</div>
-      <div style="font-size:0.88rem;">
-        🔬 科技經濟：<strong>${m.tech}</strong> ｜ 🌿 環境永續：<strong>${m.eco}</strong> ｜ 🏛️ 社會民意基礎：<strong>${m.pop}</strong> ｜ ⚡ 能源財政：<strong>${m.eng}</strong>
-      </div>
-      <div style="margin-top:8px;padding:7px 9px;background:rgba(56,189,248,0.1);border-radius:6px;font-size:0.82rem;color:#bae6fd;">
-        ${routeEval}
-      </div>
-    </div>
-
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-      <div style="background:#090e1a;padding:10px;border-radius:8px;border:1px solid #38bdf8;">
-        <strong style="color:#38bdf8;">🏛️ 終局執政黨：${rulingTeam.baseName}</strong>
-        <div style="font-size:0.8rem;margin-top:4px;">開局承諾：${MANIFESTOS[rulingTeam.manifestoKey].name}</div>
-        <div style="font-size:0.8rem;color:#94a3b8;margin-top:2px;">堅守理念 ${rulingTeam.loyal} 次 ／ 政策髮夾彎 ${rulingTeam.uturn} 次</div>
-        <div style="font-size:0.82rem;color:#34d399;margin-top:4px;">最終民意支持度：<strong>${G.rulingPoll}%</strong></div>
-      </div>
-
-      <div style="background:#090e1a;padding:10px;border-radius:8px;border:1px solid #fbbf24;">
-        <strong style="color:#fbbf24;">📣 終局在野黨：${oppTeam.baseName}</strong>
-        <div style="font-size:0.8rem;margin-top:4px;">開局承諾：${MANIFESTOS[oppTeam.manifestoKey].name}</div>
-        <div style="font-size:0.8rem;color:#94a3b8;margin-top:2px;">堅守理念 ${oppTeam.loyal} 次 ／ 立場髮夾彎 ${oppTeam.uturn} 次</div>
-        <div style="font-size:0.82rem;color:#fbbf24;margin-top:4px;">最終民意支持度：<strong>${100 - G.rulingPoll}%</strong></div>
-      </div>
-    </div>
-  `;
-
-  const btn = document.getElementById('resNextBtn');
-  btn.disabled = false;
-  btn.textContent = '🔄 重新開始新一輪朝野對決';
-  btn.onclick = () => location.reload();
-  document.getElementById('resultModal').classList.remove('hidden');
-}
-
-renderSetup();
 </script>
 </body>
 </html>
